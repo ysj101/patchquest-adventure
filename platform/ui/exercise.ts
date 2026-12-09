@@ -6,7 +6,7 @@ import { fill, h, renderGuard } from './dom';
 import type { EffectSettingsStore } from './effect-settings';
 import { InvestigationPanel, describersOf, type DescribingApp } from './investigation';
 import { AchievementToast } from './achievement-toast';
-import { requesterVoice } from './characters';
+import { briefingContent } from './briefing-content';
 import { StageProgress } from './stage-progress';
 import { ExercisePanels } from './exercise-panels';
 
@@ -67,6 +67,8 @@ export class ExerciseView {
   private readonly sealGuard = renderGuard();
   private readonly panels: ExercisePanels;
   private readonly workbench = h('div', { class: 'workbench' });
+  private readonly briefingStages = h('div', { class: 'briefing-stages', hidden: true });
+  private readonly workbenchStages = h('aside', { class: 'desk-brief', 'aria-label': 'ステージの進み具合' });
   private readonly briefing = h('section', { class: 'mission-briefing', 'data-anchor': 'briefing', 'aria-labelledby': 'briefing-title', hidden: true });
   private readonly launch = h('button', { type: 'button', class: 'button button-primary button-chunky', on: { click: () => this.closeBriefing() } }, 'ミッション開始');
 
@@ -102,6 +104,7 @@ export class ExerciseView {
         this.sealSlot,
         h('div', { class: 'ticket-actions' }, this.request, settingsButton(() => actions.openSettings())),
       ),
+      this.briefingStages,
       this.resumeNote,
       extras.callout,
       this.briefing,
@@ -135,14 +138,7 @@ export class ExerciseView {
     this.stages.reset();
     this.achievements.reset();
     const story = snapshot.pack.manifest.story;
-    fill(
-      this.briefing,
-      h('h2', { id: 'briefing-title', class: 'eyebrow' }, 'SECURITY ALERT'),
-      story.requester ? requesterVoice({ ...story.requester, text: story.incident }, 'incident') : h('p', { class: 'incident' }, story.incident),
-      h('h3', {}, '依頼'),
-      h('p', { class: 'briefing-goal' }, story.goal),
-      this.launch,
-    );
+    fill(this.briefing, ...briefingContent(story, this.launch));
     this.setBriefingVisible(showBriefing);
     this.showResumed(snapshot);
     this.investigation.setup({ ...snapshot.pack.manifest, workedExample: story.workedExample }, snapshot.refs, describersOf(app), this.settings.effectSettings().showRequestEditor);
@@ -151,9 +147,10 @@ export class ExerciseView {
   }
 
   private buildWorkbench(): void {
+    fill(this.workbenchStages, this.stages.element, this.achievements.element);
     fill(
       this.workbench,
-      h('aside', { class: 'desk-brief', 'aria-label': 'ステージの進み具合' }, this.stages.element, this.achievements.element),
+      this.workbenchStages,
       h('div', { class: 'app-pane' },
         h('div', { class: 'preview-bar' }, this.users),
         this.previewSlot,
@@ -165,6 +162,9 @@ export class ExerciseView {
 
   private setBriefingVisible(visible: boolean): void {
     this.briefing.hidden = !visible;
+    this.briefingStages.hidden = !visible;
+    if (visible) this.briefingStages.append(this.stages.element);
+    else this.workbenchStages.prepend(this.stages.element);
     this.workbench.hidden = visible;
     this.request.hidden = visible;
     this.panels.navigation.hidden = visible;

@@ -336,7 +336,22 @@ main > section > * + * { margin-top: 16px; }
 .progress-tools { padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 
 /* 開始前チェック */
-.preflight { max-width: 760px; }
+.preflight {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 36px);
+  border-radius: var(--pq-radius-panel);
+  background: var(--surface);
+  box-shadow: var(--pq-shadow-card);
+}
+.preflight::before {
+  content: '';
+  display: block;
+  height: clamp(80px, 16vw, 140px);
+  margin-bottom: 16px;
+  border-radius: var(--pq-radius-input);
+  background: var(--pq-color-navy) url('./adventure/backgrounds/cave.webp') center 58% / cover;
+}
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .check {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -604,22 +619,57 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .effect-settings fieldset { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .effect-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 
-/* 導入は待ち時間を設けず、事件と依頼を一度に読める。 */
+.briefing-stages { padding: 10px 14px 0; }
+.briefing-stages .stage-instruction { display: none; }
+
 .mission-briefing {
   display: grid;
-  gap: 1rem;
-  max-width: 48rem;
-  margin: 1.5rem auto;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(16px, 3vw, 36px);
+  width: min(100%, 1280px);
+  margin: 12px auto;
+  padding: clamp(14px, 2.5vw, 30px);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--pq-radius-panel);
   background: var(--surface);
+  box-shadow: var(--pq-shadow-hero);
   animation: rise-in 180ms ease-out;
 }
-.mission-briefing h2 { margin-top: 0; }
-.mission-briefing .eyebrow { color: var(--fail); }
-.mission-briefing .incident, .mission-briefing .briefing-goal { font-size: 1.1rem; line-height: 1.8; }
-.mission-briefing .button { margin-top: 1rem; justify-self: start; }
+.briefing-art {
+  position: relative;
+  min-height: 280px;
+  border-radius: var(--pq-radius-card);
+  overflow: hidden;
+  background: var(--pq-color-navy) url('./adventure/backgrounds/cave.webp') center / cover;
+}
+.briefing-art img { position: absolute; }
+.briefing-chest { width: 38%; top: 27%; left: 43%; filter: drop-shadow(0 0 22px #ffce55); }
+.briefing-explorer { width: 42%; bottom: -6%; left: 4%; image-rendering: pixelated; }
+.briefing-copy { display: grid; align-content: center; gap: 10px; min-width: 0; }
+.briefing-copy .eyebrow { color: var(--pq-color-purple); }
+.briefing-copy h3 { font-size: 1.15rem; }
+.briefing-goal { font-size: clamp(1rem, 2vw, 1.42rem); font-weight: 700; }
+.briefing-details summary { color: var(--link); cursor: pointer; width: fit-content; }
+.briefing-details[open] > :is(h3, ul) { margin-block: 8px; }
+.briefing-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.briefing-flow li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border-radius: var(--pq-radius-input);
+  background: var(--pq-color-surface-soft);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.briefing-flow img { width: 30px; height: 30px; }
+.mission-briefing .button { margin-top: 4px; min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
+@media (max-width: 760px) {
+  .mission-briefing { grid-template-columns: minmax(0, 1fr); }
+  .briefing-art { min-height: 180px; }
+  .briefing-art img { max-height: 130px; object-fit: contain; }
+}
 @keyframes rise-in { from { transform: translateY(8px); } to { transform: translateY(0); } }
 
 /* 案内先は破線で囲み、枠をゆっくり広げて戻しながら明るさを変える。枠は動きを止めても残す */
