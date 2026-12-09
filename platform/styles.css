@@ -112,6 +112,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--pq-color-purple-light);
 }
 .site-header .site-settings:hover { background: var(--pq-color-blue-light); }
+.quest-count { border-radius: var(--pq-radius-pill); padding: 4px 10px; background: #465575; font-weight: 700; white-space: nowrap; }
 .site-settings img { width: var(--pq-size-icon); height: var(--pq-size-icon); }
 
 main { padding: 24px clamp(16px, 3vw, 40px) 64px; max-width: 1440px; margin: 0 auto; }
@@ -192,12 +193,81 @@ main > section > * + * { margin-top: 16px; }
 
 /* 日本語は文節で区切って折り返す */
 .hero { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; word-break: auto-phrase; }
-.mission-list .hero { align-items: flex-start; }
 .hero-text { flex: 1 1 280px; display: grid; gap: 4px; min-width: 0; }
 .hero h1 { font-size: 1.7rem; }
 .hero-catch { font-size: 1.05rem; font-weight: 700; max-width: 46em; }
 .hero-lead { color: var(--muted); max-width: 46em; }
-.hero-steps { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 2px; max-width: 46em; }
+
+
+
+.mission-list .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  padding: clamp(18px, 4vw, 54px) clamp(16px, 5vw, 70px) 20px;
+  min-height: var(--pq-size-hero-min-height);
+  border-radius: var(--pq-radius-hero);
+  background: #2867a9
+    linear-gradient(90deg, rgb(11 49 106 / 0.66), transparent 75%);
+  background-image: linear-gradient(90deg, rgb(11 49 106 / 0.62), transparent 77%), url('./adventure/backgrounds/overworld-wide.webp');
+  background-position: center;
+  background-size: cover;
+  box-shadow: var(--pq-shadow-hero);
+}
+.mission-list .hero-text { position: relative; align-self: stretch; align-content: start; gap: 10px; color: white; }
+.mission-list .hero h1 { font-size: clamp(2rem, 5.5vw, 4.75rem); font-weight: 900; line-height: 1.08; text-shadow: 0 4px 16px #132f64; }
+.mission-list .hero h1::after { content: ''; display: block; width: 4ch; height: 5px; border-radius: 5px; margin-top: 12px; background: var(--primary); }
+.hero-catch { text-shadow: 0 2px 6px #132f64; }
+.hero-explorer { width: clamp(96px, 16vw, 225px); max-height: 230px; object-fit: contain; object-position: left bottom; image-rendering: pixelated; }
+.next-card {
+  display: grid;
+  gap: var(--pq-space-lg);
+  min-width: 0;
+  align-content: center;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid white;
+  border-radius: var(--pq-radius-card);
+  background: var(--pq-color-surface-soft);
+  box-shadow: var(--pq-shadow-card);
+}
+.next-card h2, .next-card .button { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.next-card h2 { font-size: clamp(1.2rem, 2.25vw, 2rem); }
+.next-card h2 img { flex: none; width: 1.55em; height: 1.55em; }
+.next-card .button { justify-content: center; min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
+.next-card .button img { width: 1em; height: 1em; }
+.next-card .seals { flex-wrap: wrap; gap: 12px; }
+.category-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pq-space-md); }
+.category-tile {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  min-height: 66px;
+  padding: 12px;
+  border: 1px solid white;
+  border-radius: var(--pq-radius-card);
+  background: var(--category-bg);
+  box-shadow: var(--pq-shadow-card);
+  font-weight: var(--pq-font-weight-bold);
+  cursor: pointer;
+}
+.category-blue { --category-bg: var(--pq-color-blue-light); }
+.category-green { --category-bg: var(--pq-color-green-light); }
+.category-purple { --category-bg: var(--pq-color-purple-light); }
+.category-tile[aria-pressed='true'], .category-tile:hover { border-color: var(--focus); }
+.category-tile img { width: 28px; height: 28px; flex: none; }
+.category-tile img:last-child { margin-left: auto; width: 16px; height: 16px; }
+.mission-section > .button { justify-self: start; }
+@media (max-width: 760px) {
+  .mission-list .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-explorer { justify-self: end; margin-top: -12px; }
+  .category-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .site-header { align-content: center; }
+  .site-actions { margin-left: auto; }
+}
 
 .mission-section { display: grid; gap: 8px; }
 /* 課題の表。見出し行と各行は同じ列幅で並べ、狭い幅では縦に積む。ⓘ の説明が表の外へはみ出せるよう、overflow では切り取らない */
