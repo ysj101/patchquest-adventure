@@ -28,7 +28,8 @@ test('「まずは練習」から、操作ガイドに沿って最後まで進�
   await expect(page.locator('[data-anchor="briefing"]')).toBeFocused();
   await expectTargetMarkDrawn(page);
   await launchButton(page).click();
-  await expect(page.locator('.stage-progress')).toBeHidden();
+  await expect(page.locator('.stage-progress')).toBeVisible();
+  await expect(page.locator('.stage-instruction')).toBeHidden();
 
   // 作業台は調査から始まるので、案内先はそのまま操作の区画を指す
   await expectStep(page, '1 / 5', '不具合を体験してみよう');
@@ -43,7 +44,8 @@ test('「まずは練習」から、操作ガイドに沿って最後まで進�
   const ticket = page.locator('.ticket');
   const repairArrow = ticket.getByRole('button', { name: '対策へ進む' });
   await expect(repairArrow).toHaveAttribute('data-guide-target', '');
-  await repairArrow.scrollIntoViewIfNeeded();
+  // ビューポート内でも、上部に固定したガイドの下に入っていることがある。
+  await repairArrow.evaluate((arrow) => arrow.scrollIntoView({ block: 'center' }));
   await expectTargetMarkDrawn(page);
   await guide(page).getByRole('button', { name: '場所を表示' }).click();
   await expect(page.getByRole('region', { name: '対策', exact: true })).toBeVisible();
@@ -129,7 +131,8 @@ test('ガイドのステップは飛ばせる。練習用でない課題を始�
 test('練習の操作ガイドを閉じると通常の進行と次の一手を読める', async ({ page }) => {
   await startMission(page, 'onboarding');
   await expect(guide(page)).toBeVisible();
-  await expect(page.locator('.stage-progress')).toBeHidden();
+  await expect(page.locator('.stage-progress')).toBeVisible();
+  await expect(page.locator('.stage-instruction')).toBeHidden();
   await guide(page).getByRole('button', { name: 'ガイドを閉じる' }).click();
   await expect(guide(page)).toBeHidden();
   await expect(page.locator('.stage-instruction')).toBeVisible();
