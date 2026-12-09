@@ -119,7 +119,7 @@ main { padding: 24px clamp(16px, 3vw, 40px) 64px; max-width: 1440px; margin: 0 a
 #app:has(.exercise:not([hidden])) { display: flex; flex-direction: column; min-height: 100dvh; }
 main:has(> .exercise:not([hidden])),
 .exercise { display: flex; flex-direction: column; flex-grow: 1; }
-main:has(> .exercise:not([hidden])) { max-width: none; margin: 0; padding: 4px 16px 0; }
+main:has(> .exercise:not([hidden])) { max-width: none; margin: 0; padding: 12px clamp(12px, 2.5vw, 36px) 0; }
 main > section > * + * { margin-top: 16px; }
 
 .eyebrow { font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
@@ -338,7 +338,22 @@ main > section > * + * { margin-top: 16px; }
 .progress-tools { padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 
 /* 開始前チェック */
-.preflight { max-width: 760px; }
+.preflight {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 36px);
+  border-radius: var(--pq-radius-panel);
+  background: var(--surface);
+  box-shadow: var(--pq-shadow-card);
+}
+.preflight::before {
+  content: '';
+  display: block;
+  height: clamp(80px, 16vw, 140px);
+  margin-bottom: 16px;
+  border-radius: var(--pq-radius-input);
+  background: var(--pq-color-navy) url('./adventure/backgrounds/cave.webp') center 58% / cover;
+}
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .check {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -353,28 +368,28 @@ main > section > * + * { margin-top: 16px; }
 /* 演習票 */
 .ticket {
   display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px;
 }
 .ticket-main { display: flex; gap: 12px; align-items: center; flex: 1 1 280px; min-width: 0; }
 .ticket h1 { font-size: 1.1rem; min-width: 0; overflow-wrap: anywhere; }
 .work-navigation { display: flex; flex: none; gap: 8px; }
-.work-navigation .button { min-width: 40px; padding-inline: 8px; }
+.work-navigation .button { min-width: var(--pq-size-min-target); padding-inline: 8px; }
 .ticket-seals .seals { flex-wrap: wrap; }
 .ticket-actions { display: flex; align-items: center; gap: 8px; }
 .desk-status { margin-top: auto; padding: 24px 12px 8px; font-size: 0.72rem; color: var(--muted); text-align: center; }
 
 /* 作業台：上の帯にステージ、左に教材アプリと観測ログ、右に道具 */
-.workbench { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px 16px; align-items: start; margin-top: 8px; }
+.workbench { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: var(--pq-size-workbench-gap); align-items: start; margin-top: 12px; }
 /* 広い画面では教材アプリを道具と同じ幅まで広げる。狭い画面では道具の操作が切れないよう、道具を広く保つ */
 @media (min-width: 1400px) { .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .desk-brief {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 12px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px;
 }
 .repair-goals { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 0.85rem; line-height: 1.5; }
 .repair-goals dt { font-weight: 700; color: var(--muted); }
 .repair-goals dd { margin: 0 12px 0 0; }
-.app-pane { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.app-pane { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--pq-shadow-card); overflow: hidden; }
 .preview-bar { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .preview-slot { padding: 10px; }
 .preview-slot iframe { display: block; width: 100%; height: clamp(440px, 56vh, 620px); border: 0; border-radius: 6px; background: #fff; }
@@ -415,11 +430,11 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 
 /* 演習の道具（タブ） */
 .tools {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+  min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--pq-shadow-card); overflow: hidden;
   container-type: inline-size; container-name: tools;
 }
-.work-phase { padding: 16px; display: grid; gap: 16px; align-content: start; }
-.work-heading { font-size: 1.1rem; margin: 0; }
+.work-phase { padding: clamp(12px, 2vw, 24px); display: grid; gap: 16px; align-content: start; }
+.work-heading { font-size: 1.25rem; margin: 0; }
 .tool-section { display: grid; gap: 8px; }
 .tool-section h3 { font-size: 0.95rem; }
 .worked-example { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
@@ -567,8 +582,8 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
   position: sticky; top: 0; z-index: 30;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
   margin-bottom: 8px; padding: 6px 16px;
-  background: rgb(30 36 46 / 0.96); border: 1px solid rgb(255 210 122 / 0.22); border-radius: 12px;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(0 0 0 / 0.4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--pq-shadow-card);
   backdrop-filter: blur(10px);
 }
 .guide:has(.guide-coach[data-done]) { border-color: rgb(126 226 168 / 0.35); box-shadow: 0 10px 28px rgb(0 0 0 / 0.45), 0 0 36px rgb(76 195 138 / 0.18); }
@@ -606,22 +621,57 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .effect-settings fieldset { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .effect-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 
-/* 導入は待ち時間を設けず、事件と依頼を一度に読める。 */
+.briefing-stages { margin-top: 6px; padding: 6px 14px 0; }
+.briefing-stages .stage-instruction { display: none; }
+
 .mission-briefing {
   display: grid;
-  gap: 1rem;
-  max-width: 48rem;
-  margin: 1.5rem auto;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(16px, 3vw, 36px);
+  width: min(100%, 1280px);
+  margin: 12px auto;
+  padding: clamp(14px, 2.5vw, 30px);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--pq-radius-panel);
   background: var(--surface);
+  box-shadow: var(--pq-shadow-hero);
   animation: rise-in 180ms ease-out;
 }
-.mission-briefing h2 { margin-top: 0; }
-.mission-briefing .eyebrow { color: var(--fail); }
-.mission-briefing .incident, .mission-briefing .briefing-goal { font-size: 1.1rem; line-height: 1.8; }
-.mission-briefing .button { margin-top: 1rem; justify-self: start; }
+.briefing-art {
+  position: relative;
+  min-height: 280px;
+  border-radius: var(--pq-radius-card);
+  overflow: hidden;
+  background: var(--pq-color-navy) url('./adventure/backgrounds/cave.webp') center / cover;
+}
+.briefing-art img { position: absolute; }
+.briefing-chest { width: 38%; top: 27%; left: 43%; filter: drop-shadow(0 0 22px #ffce55); }
+.briefing-explorer { width: 42%; bottom: -6%; left: 4%; image-rendering: pixelated; }
+.briefing-copy { display: grid; align-content: center; gap: 10px; min-width: 0; }
+.briefing-copy .eyebrow { color: var(--pq-color-purple); }
+.briefing-copy h3 { font-size: 1.15rem; }
+.briefing-goal { font-size: clamp(1rem, 2vw, 1.42rem); font-weight: 700; }
+.briefing-details summary { color: var(--link); cursor: pointer; width: fit-content; }
+.briefing-details[open] > :is(h3, ul) { margin-block: 8px; }
+.briefing-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.briefing-flow li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 8px 3px;
+  border-radius: var(--pq-radius-input);
+  background: var(--pq-color-surface-soft);
+  font-size: .9rem;
+  font-weight: 700;
+}
+.briefing-flow img { width: 30px; height: 30px; }
+.mission-briefing .button { margin-top: 4px; min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
+@media (max-width: 760px) {
+  .mission-briefing { grid-template-columns: minmax(0, 1fr); }
+  .briefing-art { min-height: 180px; }
+  .briefing-art img { max-height: 130px; object-fit: contain; }
+}
 @keyframes rise-in { from { transform: translateY(8px); } to { transform: translateY(0); } }
 
 /* 案内先は破線で囲み、枠をゆっくり広げて戻しながら明るさを変える。枠は動きを止めても残す */
@@ -646,11 +696,14 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .stage-progress { display: grid; gap: 4px; flex: 1 1 0; min-width: 0; }
 .stages { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .stages li { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); }
+.stage-dot { width: 16px; height: 16px; flex: none; border: 2px solid var(--control); border-radius: 50%; background: var(--surface); }
+[data-state='current'] > .stage-dot { border-color: var(--pq-color-gold-edge); box-shadow: inset 0 0 0 2px var(--pq-color-gold-top); }
+[data-state='done'] > .stage-dot { border-color: var(--ok); background: var(--ok-bg) url('./adventure/icons/check.svg') center / 10px no-repeat; }
 .stages [data-state='current'] { color: var(--ink); font-weight: 700; }
 .stage-status { font-size: 0.75rem; color: var(--muted); }
 .stage-arrow { color: var(--muted); }
 .stage-instruction { margin: 0; }
-main:has(> .guide:not([hidden])) .stage-progress { display: none; }
+main:has(> .guide:not([hidden])) .stage-instruction { display: none; }
 .stages .stage-arrived { animation: rise-in 0.3s ease-out; }
 
 .security-history ol { display: grid; gap: 16px; padding-left: 24px; }
