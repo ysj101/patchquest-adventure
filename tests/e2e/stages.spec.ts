@@ -17,9 +17,9 @@ async function apply(page: Page): Promise<void> {
 test('IDOR の導入から調査・再現・対策・理解確認まで五段階で進む', async ({ page }) => {
   await openHome(page);
   await openMission(page, 'idor');
-  // 導入の間は作業台（ステージを含む）を隠している。数だけを確かめる
   await count(page, 0);
-  await expect(stages(page)).toBeHidden();
+  await expect(stages(page)).toBeVisible();
+  await expect(stages(page).locator('[aria-current="step"]')).toContainText('事件を確認');
   await expect(ticketSeals(page)).toContainText('再現：未達成');
   await launchButton(page).click();
   await count(page, 1);

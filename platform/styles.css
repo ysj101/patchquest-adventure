@@ -93,11 +93,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--pq-radius-small);
   background: transparent;
   color: inherit;
-  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-size: clamp(1.2rem, 3vw, 2.25rem);
   font-weight: var(--pq-font-weight-hero);
   cursor: pointer;
 }
-.brand-mark { width: clamp(26px, 4vw, 42px); height: auto; }
+.brand-mark { width: clamp(26px, 4vw, 50px); height: auto; }
 .site-actions { display: flex; align-items: center; gap: 4px; }
 .site-header :is(.brand, .button):hover { background: #465575; }
 .site-header .button-quiet { color: inherit; }
@@ -162,7 +162,7 @@ main > section > * + * { margin-top: 16px; }
 }
 .status-mark { font-family: var(--font-mono); }
 .status-idle { color: var(--muted); background: var(--raised); }
-.status-running { color: var(--primary); background: var(--primary-soft); }
+.status-running { color: var(--warn); background: var(--primary-soft); }
 .status-running .status-mark { display: inline-block; animation: spin 1.2s linear infinite; }
 .status-passed { color: var(--ok); background: var(--ok-bg); }
 .status-failed, .status-alert { color: var(--fail); background: var(--fail-bg); }
@@ -198,20 +198,17 @@ main > section > * + * { margin-top: 16px; }
 .hero-catch { font-size: 1.05rem; font-weight: 700; max-width: 46em; }
 .hero-lead { color: var(--muted); max-width: 46em; }
 
-
-
 .mission-list .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(16px, 3vw, 44px);
   padding: clamp(18px, 4vw, 54px) clamp(16px, 5vw, 70px) 20px;
-  min-height: var(--pq-size-hero-min-height);
+  min-height: max(var(--pq-size-hero-min-height), min(46vw, 650px));
   border-radius: var(--pq-radius-hero);
-  background: #2867a9
-    linear-gradient(90deg, rgb(11 49 106 / 0.66), transparent 75%);
-  background-image: linear-gradient(90deg, rgb(11 49 106 / 0.62), transparent 77%), url('./adventure/backgrounds/overworld-wide.webp');
-  background-position: center;
+  background-color: #2867a9;
+  background-image: linear-gradient(90deg, rgb(11 49 106 / 0.53), transparent 77%), url('./adventure/backgrounds/overworld.webp');
+  background-position: center 45%;
   background-size: cover;
   box-shadow: var(--pq-shadow-hero);
 }
@@ -219,7 +216,9 @@ main > section > * + * { margin-top: 16px; }
 .mission-list .hero h1 { font-size: clamp(2rem, 5.5vw, 4.75rem); font-weight: 900; line-height: 1.08; text-shadow: 0 4px 16px #132f64; }
 .mission-list .hero h1::after { content: ''; display: block; width: 4ch; height: 5px; border-radius: 5px; margin-top: 12px; background: var(--primary); }
 .hero-catch { text-shadow: 0 2px 6px #132f64; }
-.hero-explorer { width: clamp(96px, 16vw, 225px); max-height: 230px; object-fit: contain; object-position: left bottom; image-rendering: pixelated; }
+.hero-steps { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 0; padding: 0; }
+.hero-steps li { padding: 2px 9px; border-radius: var(--pq-radius-pill); background: rgb(22 33 58 / 0.78); font-size: var(--pq-font-caption); font-weight: 700; }
+.hero-explorer { width: clamp(110px, 19vw, 280px); margin: -4px 0 -28px -20px; image-rendering: pixelated; }
 .next-card {
   display: grid;
   gap: var(--pq-space-lg);
@@ -234,16 +233,16 @@ main > section > * + * { margin-top: 16px; }
 .next-card h2, .next-card .button { display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
 .next-card h2 { font-size: clamp(1.2rem, 2.25vw, 2rem); }
 .next-card h2 img { flex: none; width: 1.55em; height: 1.55em; }
-.next-card .button { justify-content: center; min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
+.next-card .button { justify-content: center; border-radius: var(--pq-radius-pill); min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
 .next-card .button img { width: 1em; height: 1em; }
 .next-card .seals { flex-wrap: wrap; gap: 12px; }
-.category-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pq-space-md); }
+.category-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--pq-space-md); }
 .category-tile {
   display: flex;
   align-items: center;
   text-align: left;
   gap: 10px;
-  min-height: 66px;
+  min-height: 72px;
   padding: 12px;
   border: 1px solid white;
   border-radius: var(--pq-radius-card);
@@ -261,7 +260,7 @@ main > section > * + * { margin-top: 16px; }
 .mission-section > .button { justify-self: start; }
 @media (max-width: 760px) {
   .mission-list .hero { grid-template-columns: minmax(0, 1fr); }
-  .hero-explorer { justify-self: end; margin-top: -12px; }
+  .hero-explorer { justify-self: end; margin: -8px 0 -12px; }
   .category-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) {
@@ -291,7 +290,7 @@ main > section > * + * { margin-top: 16px; }
   width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--control); background: transparent; color: var(--muted);
   font: 700 0.72rem/1 var(--font-mono); cursor: pointer; display: inline-grid; place-items: center; padding: 0;
 }
-.info-button:hover, .info-button[aria-expanded='true'] { border-color: var(--primary); color: var(--primary); }
+.info-button:hover, .info-button[aria-expanded='true'] { border-color: var(--focus); color: var(--link); }
 .info-panel {
   position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: min(28rem, 80vw);
   padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--raised); color: var(--ink);
@@ -493,7 +492,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--control);
   border-radius: 6px; cursor: pointer; font-size: 0.87rem;
 }
-.user-option:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.user-option:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--ink); font-weight: 700; }
 .user-option input { accent-color: var(--primary); }
 
 /* 操作とリクエスト編集 */
@@ -634,7 +633,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .effect-settings legend { font-weight: var(--pq-font-weight-bold); }
 .effect-option { display: flex; align-items: center; gap: 8px; min-height: var(--pq-size-min-target); padding: 6px 0; }
 
-.briefing-stages { padding: 10px 14px 0; }
+.briefing-stages { margin-top: 6px; padding: 6px 14px 0; }
 .briefing-stages .stage-instruction { display: none; }
 
 .mission-briefing {
@@ -659,7 +658,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 }
 .briefing-art img { position: absolute; }
 .briefing-chest { width: 38%; top: 27%; left: 43%; filter: drop-shadow(0 0 22px #ffce55); }
-.briefing-explorer { width: 42%; bottom: -6%; left: 4%; image-rendering: pixelated; }
+.briefing-explorer { width: 57%; bottom: -14%; left: -11%; image-rendering: pixelated; }
 .briefing-copy { display: grid; align-content: center; gap: 10px; min-width: 0; }
 .briefing-copy .eyebrow { color: var(--pq-color-purple); }
 .briefing-copy h3 { font-size: 1.15rem; }
@@ -679,7 +678,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
   font-weight: 700;
 }
 .briefing-flow img { width: 30px; height: 30px; }
-.mission-briefing .button { margin-top: 4px; min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
+.mission-briefing .button { margin-top: 4px; border-radius: var(--pq-radius-pill); min-height: var(--pq-size-cta-height); font-size: var(--pq-font-button); }
 @media (max-width: 760px) {
   .mission-briefing { grid-template-columns: minmax(0, 1fr); }
   .briefing-art { min-height: 180px; }
@@ -716,14 +715,14 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .stage-status { font-size: 0.75rem; color: var(--muted); }
 .stage-arrow { color: var(--muted); }
 .stage-instruction { margin: 0; }
-main:has(> .guide:not([hidden])) .stage-progress { display: none; }
+main:has(> .guide:not([hidden])) .stage-instruction { display: none; }
 .stages .stage-arrived { animation: rise-in 0.3s ease-out; }
 
 .security-history ol { display: grid; gap: 16px; padding-left: 24px; }
 .security-history time { font-size: 0.8rem; overflow-wrap: anywhere; }
 
 .xp-badge { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); }
-.achievement-gain { color: var(--primary); font-weight: bold; animation: rise-in 0.3s ease-out; }
+.achievement-gain { color: var(--warn); font-weight: bold; animation: rise-in 0.3s ease-out; }
 .achievement-toast:empty { display: none; }
 
 .achievements ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 8px; font-size: 0.9rem; }
@@ -733,7 +732,7 @@ main:has(> .guide:not([hidden])) .stage-progress { display: none; }
 .mastery-grid > li { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; }
 .mastery-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 0.87rem; margin: 0; }
 .mastery-label { color: var(--muted); }
-.mastery-stars { font-family: var(--font-mono); letter-spacing: 0.1em; color: var(--primary); }
+.mastery-stars { font-family: var(--font-mono); letter-spacing: 0.1em; color: var(--warn); }
 .mastery-level { font-weight: 600; }
 .mastery-consolidated { font-size: 0.82rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
 .mastery-evidence summary { cursor: pointer; color: var(--link); font-size: 0.82rem; }
@@ -780,7 +779,7 @@ main:has(> .guide:not([hidden])) .stage-progress { display: none; }
   margin-bottom: 18px;
   padding: clamp(16px, 3vw, 32px);
   border-radius: var(--pq-radius-card);
-  background: var(--pq-color-navy) url('./adventure/backgrounds/clear-wide.webp') center / cover;
+  background: var(--pq-color-navy) url('./adventure/backgrounds/clear-stage.webp') center 65% / cover;
 }
 .clear-chest { width: clamp(85px, 12vw, 154px); filter: drop-shadow(0 0 34px #ffe17b); }
 .clear-explorer { position: absolute; z-index: -1; width: min(38%, 245px); left: -2%; bottom: -9%; image-rendering: pixelated; }

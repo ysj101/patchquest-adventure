@@ -6,15 +6,9 @@
 
 ブラウザ上で動く教材アプリに、よくあるアプリケーション脆弱性を独立した課題パックとして注入する学習プラットフォームです。仕様は [docs/spec.md](docs/spec.md) を参照してください。
 
-## 公開版を使う
+## Adventure UI を開く
 
-インストールなしで試すには、PC版の Chrome で <https://ysj101.github.io/patchquest/> を開きます。
-
-- ローカル版と同じビルド成果物を GitHub Pages で静的に配信しているだけで、サーバー側の処理や外部 API はありません。
-- 課題へ直接入る URL は、末尾に `#/missions/<課題ID>` を付けます（例：<https://ysj101.github.io/patchquest/#/missions/idor>）。課題を開いているときのアドレス欄の URL をそのまま共有できます。
-- 進捗はローカル版と同じくブラウザの中（IndexedDB）にだけ保存され、利用履歴を外部に送信しません。消すときは課題一覧の「設定」にある「進捗をすべて削除」か、ブラウザで `ysj101.github.io` のサイトデータを削除します。
-- main ブランチへの反映時に [.github/workflows/pages.yml](.github/workflows/pages.yml) が自動で配信し直します。PR ごとのプレビューはありません。
-- オフラインで使う、または配信先に依存せずに手元で動かすときは、次のローカル版を使います。
+PC版 Chrome で、下のローカル版を開いてください。移行元の公開版は [オリジナルの PatchQuest](https://ysj101.github.io/patchquest/) です。
 
 ## ローカル版を使う
 
@@ -56,7 +50,7 @@ pnpm run test:dist      # ZIP を展開して localhost で開き、Chrome で�
 node scripts/check-dom-safety.mjs  # 学習UIが HTML として挿入する API を使っていないか（ビルドでも実行）
 ```
 
-演習用の機械（本物の Linux を動かす課題で使う）の配布物は、ビルドとユニットテストの前に `.machine/` へ自動で作ります（`node scripts/build-machine.mjs` でも作れます）。初回は、Alpine Linux の最小構成・sudo・git・ssh-keygen・カーネルと v86 の BIOS を、版とハッシュを固定して取得します（約 35MB。取得したものは `.machine/cache/` に残し、次からは取りに行きません）。取得元は、このリポジトリのリリース（[machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1)）に保管したものです。Alpine Linux の配布元から古い版が消えても、ビルドできます。版を上げる手順は [docs/machine-sources.md](docs/machine-sources.md) にあります。取得するのはこのときだけで、配布物は実行時に外へ取りに行きません。
+演習用の機械（本物の Linux を動かす課題で使う）の配布物は、ビルドとユニットテストの前に `.machine/` へ自動で作ります（`node scripts/build-machine.mjs` でも作れます）。初回は、Alpine Linux の最小構成・sudo・git・ssh-keygen・カーネルと v86 の BIOS を、版とハッシュを固定して取得します（約 35MB。取得したものは `.machine/cache/` に残し、次からは取りに行きません）。取得元は、移行元の PatchQuest のリリース（[machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1)）に保管したものです。Alpine Linux の配布元から古い版が消えても、ビルドできます。版を上げる手順は [docs/machine-sources.md](docs/machine-sources.md) にあります。取得するのはこのときだけで、配布物は実行時に外へ取りに行きません。
 
 ### 品質ゲート
 
