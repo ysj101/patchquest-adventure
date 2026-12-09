@@ -621,7 +621,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .effect-settings fieldset { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .effect-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
 
-.briefing-stages { padding: 10px 14px 0; }
+.briefing-stages { margin-top: 6px; padding: 6px 14px 0; }
 .briefing-stages .stage-instruction { display: none; }
 
 .mission-briefing {
