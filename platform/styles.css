@@ -718,7 +718,7 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .stage-status { font-size: 0.75rem; color: var(--muted); }
 .stage-arrow { color: var(--muted); }
 .stage-instruction { margin: 0; }
-main:has(> .guide:not([hidden])) .stage-progress { display: none; }
+main:has(> .guide:not([hidden])) .stage-instruction { display: none; }
 .stages .stage-arrived { animation: rise-in 0.3s ease-out; }
 
 .security-history ol { display: grid; gap: 16px; padding-left: 24px; }
