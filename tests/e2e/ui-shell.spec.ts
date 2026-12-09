@@ -234,7 +234,10 @@ test('進捗を保存し、続きから始め、書き出し・読み込み・�
 
   // 課題一覧に進捗の区画はなく、見出しの移動にも「進捗」はない
   await expect(page.getByRole('region', { name: '進捗', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('banner').getByRole('navigation')).toHaveCount(0);
+  const navigation = page.getByRole('banner').getByRole('navigation', { name: 'サイト' });
+  await expect(navigation.getByRole('button', { name: '学習の記録' })).toBeVisible();
+  await expect(navigation.getByRole('button', { name: '進捗', exact: true })).toHaveCount(0);
+  await expect(navigation.getByRole('link', { name: '進捗', exact: true })).toHaveCount(0);
 
   // 進捗の道具は設定にある。戻った直後は見出しへスクロールしているので、ボタンを中央に寄せてから押す
   await settingsButton(page).evaluate((button) => button.scrollIntoView({ block: 'center' }));
@@ -270,7 +273,8 @@ test('進捗を保存し、続きから始め、書き出し・読み込み・�
 test('ブラウザに保存できないときは、書き出しを促す', async ({ page }) => {
   await blockIndexedDb(page);
   await page.reload();
-  await expect(page.getByText(/ブラウザに保存できません.*設定の「進捗を書き出す」で保存してください/)).toBeVisible();
-  await page.getByRole('button', { name: '設定を開く' }).click();
+  const warning = page.getByRole('status').filter({ hasText: /ブラウザに保存できません.*設定の「進捗を書き出す」で保存してください/ });
+  await expect(warning).toBeVisible();
+  await warning.getByRole('button', { name: '設定を開く' }).click();
   await expect(page.getByRole('dialog', { name: '設定' }).getByRole('button', { name: '進捗を書き出す' })).toBeVisible();
 });
