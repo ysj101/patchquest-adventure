@@ -38,7 +38,7 @@ export class StageProgress {
         'data-state': visualState,
         'aria-current': stage.current ? 'step' : undefined,
         class: arrived.includes(index) ? 'stage-arrived' : undefined,
-      }, arrow, h('span', {}, label), status);
+      }, arrow, h('span', { class: 'stage-dot', 'aria-hidden': true }), h('span', {}, label), status);
     }));
     if (arrived.length) {
       this.announce(states.flatMap((stage, index) => arrived.includes(index) ? [`ステージ ${index + 1}「${stage.label}」に到達しました`] : []).join('。'));
