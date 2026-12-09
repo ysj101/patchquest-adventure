@@ -18,6 +18,8 @@ const testMode = process.argv.includes('--test');
 const sqliteWasm = 'node_modules/@sqlite.org/sqlite-wasm/dist/sqlite3.wasm';
 const libxml2 = 'node_modules/libxml2-wasm';
 const zod = 'node_modules/zod';
+const adventureAssets = 'docs/design/patchquest-ui-handoff/assets';
+const adventureAssetFolders = ['backgrounds', 'characters', 'icons', 'objects'];
 
 async function packageVersion(dir) {
   const version = /"version": "([^"]+)"/.exec(await readFile(`${dir}/package.json`, 'utf8'))?.[1];
@@ -124,6 +126,7 @@ await mkdir(`${outdir}/assets`, { recursive: true });
 const tasks = [
   build({
     ...common,
+    external: [...common.external, './adventure/*'],
     entryPoints: {
       main: 'platform/main.ts',
       styles: 'platform/styles.css',
@@ -147,6 +150,9 @@ const tasks = [
   buildSandboxDocument('runtimes/browser/preview/preview.sandbox.html', `${outdir}/assets/preview.html`),
   cp('platform/ui/avatars', `${outdir}/assets/avatars`, { recursive: true }),
   cp('platform/ui/brand', `${outdir}/assets/brand`, { recursive: true }),
+  ...adventureAssetFolders.map((folder) =>
+    cp(join(adventureAssets, folder), join(outdir, 'assets/adventure', folder), { recursive: true }),
+  ),
   cp('platform/index.html', `${outdir}/index.html`),
   // SQLite WASMは、それを読み込むWorkerと同じディレクトリから取得される
   cp(sqliteWasm, `${outdir}/assets/sqlite3.wasm`),
