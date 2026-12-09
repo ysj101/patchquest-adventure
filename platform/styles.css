@@ -1,4 +1,5 @@
-/* PatchQuest 学習UI。調査デスクの形で、暗い地に道具を並べる。演習は「演習票」として扱い、達成は検印（再現・防御・理解）で示す */
+@import '../docs/design/patchquest-ui-handoff/design/tokens.css';
+
 :root {
   color-scheme: dark;
   --paper: #0e1217;
