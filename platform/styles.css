@@ -329,8 +329,15 @@ main > section > * + * { margin-top: 16px; }
 }
 
 /* 記録ページの区画。高さの違う 2 列にすると横に空白が開くので、読み順の 1 列に積む。幅 900px 以下も同じ順 */
-.records-grid { display: grid; gap: 12px; }
-.records-grid > section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0; }
+.records-page .hero {
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--pq-radius-panel);
+  background: var(--surface) url('./adventure/icons/trophy.svg') right 24px top 20px / 34px no-repeat;
+  box-shadow: var(--pq-shadow-card);
+}
+.records-grid { display: grid; gap: var(--pq-space-lg); }
+.records-grid > section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 3vw, 26px); margin: 0; box-shadow: var(--pq-shadow-card); }
 .section-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .section-note > .summary-fold[open] { flex-basis: 100%; }
 .progress-tools { padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
@@ -622,8 +629,10 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
 .guide-actions .button-quiet { color: var(--muted); }
 
 /* 演出設定の選択肢はラベル全体を操作できる。 */
-.effect-settings fieldset { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
-.effect-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.effect-settings { width: min(550px, calc(100% - 24px)); max-width: none; border-radius: var(--pq-radius-panel); box-shadow: var(--pq-shadow-hero); }
+.effect-settings fieldset { padding: 10px; min-width: 0; border: 1px solid var(--line); border-radius: var(--pq-radius-input); background: var(--surface-2); }
+.effect-settings legend { font-weight: var(--pq-font-weight-bold); }
+.effect-option { display: flex; align-items: center; gap: 8px; min-height: var(--pq-size-min-target); padding: 6px 0; }
 
 .briefing-stages { padding: 10px 14px 0; }
 .briefing-stages .stage-instruction { display: none; }
