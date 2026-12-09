@@ -12,6 +12,7 @@ import { nextMissions, solvedMissionIds, type NextMission } from './next-mission
 import type { MissionFilter } from './effect-settings';
 import { HINT_LABEL } from './labels';
 import { vulnerabilityTerms } from './vulnerability-terms';
+import { questClear, type QuestClearActions } from './quest-clear';
 
 export interface HintActions {
   openHint(level: 1 | 2 | 3): void;
@@ -98,7 +99,7 @@ function termsNote(vulnerability: VulnerabilityDef): HTMLElement {
   return h('details', { class: 'terms-note debrief-fold' }, h('summary', {}, `いま直した問題は「${vulnerability.name}」といいます`), vulnerabilityTerms(vulnerability, 'info'));
 }
 
-export interface DebriefActions {
+export interface DebriefActions extends QuestClearActions {
   answer(answers: Record<string, string>): void;
   /** 進み先の案内を決める材料。いまの設定と、ほかの演習の記録で変わるので、描くたびに尋ねる */
   nextMissionsContext(): { filter: MissionFilter; records: readonly AttemptRecord[] };
@@ -152,7 +153,8 @@ export class DebriefPanel {
     this.last = snapshot;
     const { attempt, pack } = snapshot;
     const { answers } = attempt;
-    const next = allBadgesAchieved(attempt) ? this.nextMissions(pack) : [];
+    const completed = allBadgesAchieved(attempt);
+    const next = completed ? this.nextMissions(pack) : [];
     const key = `${snapshot.defenseCurrent}|${JSON.stringify(next)}|${attempt.attemptId}|${attempt.badges.reproduction.achieved}|${attempt.badges.defense.achieved}|${attempt.badges.understanding.achieved}|${Object.entries(answers).join()}|${attempt.configHash}|${snapshot.vulnerableVerification?.runId}|${attempt.lastVerification?.runId}`;
     if (!this.guard.changed(key)) return;
     const { debrief } = pack.manifest;
@@ -172,6 +174,7 @@ export class DebriefPanel {
     ];
     fill(
       this.element,
+      completed ? questClear(attempt, next.find((mission) => mission.settingsToShow.length === 0), this.actions) : null,
       ...lesson,
       pack.manifest.vulnerability ? termsNote(pack.manifest.vulnerability) : null,
       h(
@@ -184,7 +187,7 @@ export class DebriefPanel {
       ),
       nextMissionsSection(next),
     );
-    if (answering) this.element.querySelector<HTMLElement>('#transfer-title')?.focus();
+    if (answering) this.element.querySelector<HTMLElement>(completed ? '#quest-clear-title' : '#transfer-title')?.focus();
   }
 
   private transferForm(snapshot: ExerciseSnapshot): HTMLFormElement {

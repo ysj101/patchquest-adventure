@@ -760,3 +760,36 @@ main:has(> .guide:not([hidden])) .stage-progress { display: none; }
 .verify-details summary { cursor: pointer; color: var(--link); font-weight: 700; width: fit-content; padding: 10px 0; }
 .verify-conclusions { display: grid; gap: 4px; }
 .verify-conclusions .conclusion { margin: 0; }
+
+.quest-clear {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  overflow: hidden;
+  margin-bottom: 18px;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: var(--pq-radius-card);
+  background: var(--pq-color-navy) url('./adventure/backgrounds/clear-wide.webp') center / cover;
+}
+.clear-chest { width: clamp(85px, 12vw, 154px); filter: drop-shadow(0 0 34px #ffe17b); }
+.clear-explorer { position: absolute; z-index: -1; width: min(38%, 245px); left: -2%; bottom: -9%; image-rendering: pixelated; }
+#quest-clear-title {
+  max-width: 100%;
+  padding: 15px clamp(12px, 5vw, 85px);
+  color: var(--on-primary);
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-weight: var(--pq-font-weight-hero);
+  text-align: center;
+  background: url('./adventure/objects/ribbon.svg') center / 100% 100% no-repeat;
+}
+.quest-clear .seals {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: var(--pq-radius-input);
+  background: var(--surface-2);
+}
+.quest-clear .actions { justify-content: center; }
+.quest-clear .actions .button { min-height: var(--pq-size-secondary-height); border-radius: var(--pq-radius-pill); }

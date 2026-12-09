@@ -58,6 +58,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
       say(correct ? '「理解」達成です' : 'まだ正解していない問題があります');
     },
     nextMissionsContext: () => ({ filter: missionFilter(), records: others }),
+    showList: () => void showList(),
+    openMission: (missionId) => void openRoute({ page: 'mission', missionId }),
   });
   const exerciseView = new ExerciseView(
     {
