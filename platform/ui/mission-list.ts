@@ -19,6 +19,7 @@ export interface MissionListActions {
 /** トップの紹介。脆弱性の名前は表の各行が示すので、ここでは列挙しない */
 const HOME_INTRO = {
   catchphrase: 'セキュリティホールを自分で体験して、なおしてみよう。',
+  steps: ['体験する', '直す', 'テストで確かめる'],
 } as const;
 
 function recommendation(entries: MissionEntry[]): MissionEntry | undefined {
@@ -58,6 +59,7 @@ function hero(entries: MissionEntry[], actions: MissionListActions, table: HTMLE
       { class: 'hero-text' },
       h('h1', { id: 'hero-title', tabIndex: -1, 'aria-label': 'PatchQuest' }, 'ゲームで学ぶ', h('br', {}), 'セキュリティ'),
       h('p', { class: 'hero-catch' }, HOME_INTRO.catchphrase),
+      h('ol', { class: 'hero-steps', 'aria-label': '練習の流れ' }, ...HOME_INTRO.steps.map((step) => h('li', {}, step))),
       h('img', { class: 'hero-explorer', src: './assets/adventure/characters/explorer-idle.png', alt: '' }),
     ),
     nextCard(recommendation(entries), actions, table),
