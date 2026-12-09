@@ -383,7 +383,7 @@ main > section > * + * { margin-top: 16px; }
 .desk-status { margin-top: auto; padding: 24px 12px 8px; font-size: 0.72rem; color: var(--muted); text-align: center; }
 
 /* 作業台：上の帯にステージ、左に教材アプリと観測ログ、右に道具 */
-.workbench { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: var(--pq-size-workbench-gap); align-items: start; margin-top: 12px; }
+.workbench { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--pq-size-workbench-gap); align-items: start; margin-top: 12px; }
 /* 広い画面では教材アプリを道具と同じ幅まで広げる。狭い画面では道具の操作が切れないよう、道具を広く保つ */
 @media (min-width: 1400px) { .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .desk-brief {
@@ -683,6 +683,9 @@ h1[tabindex='-1']:focus, h3[tabindex='-1']:focus { outline: none; }
   .mission-briefing { grid-template-columns: minmax(0, 1fr); }
   .briefing-art { min-height: 180px; }
   .briefing-art img { max-height: 130px; object-fit: contain; }
+}
+@media (max-width: 560px) {
+  .briefing-art { order: 1; }
 }
 @keyframes rise-in { from { transform: translateY(8px); } to { transform: translateY(0); } }
 
