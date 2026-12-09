@@ -1,0 +1,11 @@
+{
+  "assetCount": 45,
+  "assetsValidated": true,
+  "htmlPages": 13,
+  "linkedResourcesChecked": 270,
+  "cssTokensUsed": 12,
+  "staticFailures": [],
+  "browserRender": "not executed: Chromium navigation to file:// and localhost blocked by administrator",
+  "runtimeIntegration": "not executed",
+  "status": "static checks passed"
+}

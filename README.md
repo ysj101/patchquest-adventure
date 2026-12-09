@@ -1,4 +1,8 @@
-# PatchQuest
+# PatchQuest Adventure
+
+[PatchQuest](https://github.com/ysj101/patchquest) を基に、セキュリティの学習画面を冒険ゲーム風に再設計する独立リポジトリです。
+
+設計資料は [UI/UX 引き継ぎパック](docs/design/patchquest-ui-handoff/README.md)、実装の分割と進行状況は [実装計画](plans/feat-adventure-ui.md) を参照してください。
 
 ブラウザ上で動く教材アプリに、よくあるアプリケーション脆弱性を独立した課題パックとして注入する学習プラットフォームです。仕様は [docs/spec.md](docs/spec.md) を参照してください。
 
