@@ -20,6 +20,7 @@ import { GuidePanel } from './guide';
 import { missionList } from './mission-list';
 import { missionEntries, visiblePacks } from './mission-entries';
 import { resumeTarget } from './mission-table';
+import { siteHeader } from './site-header';
 import { recordsPage } from './records';
 import { progressActions } from './progress-actions';
 import { PreflightView } from './preflight';
@@ -97,18 +98,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   const address = new AddressBar((route) => void openRoute(route));
   const returnToList = () => { if (screen !== 'list') void showList(); };
+  const header = siteHeader({ showList: returnToList, showRecords: () => void showRecords(), openSettings });
   fill(
     root,
     h('a', { href: '#main', class: 'skip-link' }, '本文へ移動'),
-    h(
-      'header',
-      { class: 'site-header' },
-      h('button', {
-        type: 'button', class: 'brand', 'aria-label': 'PatchQuest（課題一覧へ戻る）',
-        on: { click: returnToList },
-      }, h('img', { class: 'brand-mark', src: './assets/brand/mark.svg', alt: '' }), 'PatchQuest'),
-      h('button', { type: 'button', class: 'button button-quiet', on: { click: returnToList } }, '課題'),
-    ),
+    header.element,
     effectWarning,
     main,
     live,
@@ -158,10 +152,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
   /** notice は、URL を開けなかった理由。一覧の先頭に出す */
   async function showList(message?: string, notice?: string): Promise<void> {
     const { records, profile } = await loadRecords();
+    const entries = missionEntries(records, missionFilter());
+    header.updateCount(entries);
     fill(
       listView,
       notice ? h('p', { class: 'banner banner-error', role: 'alert' }, notice) : null,
-      missionList(missionEntries(records, missionFilter()), {
+      missionList(entries, {
         openSettings: () => openSettingsDialog(effects, progress, () => void showRecords()),
         start: (packId) => void begin(packId),
         resume: (record) => void begin(record.missionId, record),
@@ -180,7 +176,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   }
 
   async function showRecords(message?: string): Promise<void> {
-    const { profile } = await loadRecords();
+    const { records, profile } = await loadRecords();
+    header.updateCount(missionEntries(records, missionFilter()));
     fill(recordsView, recordsPage(profile, visiblePacks(missionFilter()), store.unavailableReason, openSettings));
     address.show({ page: 'records' });
     settle(recordsView, 'records', message);
@@ -191,7 +188,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     if (route?.page === 'list') return showList();
     if (route?.page === 'records') return showRecords();
     const records = await saved.then(() => store.list());
-    const entry = missionEntries(records, missionFilter()).find(({ pack }) => pack.manifest.id === route?.missionId);
+    const entries = missionEntries(records, missionFilter());
+    header.updateCount(entries);
+    const entry = entries.find(({ pack }) => pack.manifest.id === route?.missionId);
     if (!route || !entry) return showList(undefined, route ? `URL の課題「${route.missionId}」は見つかりませんでした。課題一覧から選んでください。` : 'この URL は開けませんでした。課題一覧から選んでください。');
     return begin(route.missionId, resumeTarget(entry));
   }
@@ -221,6 +220,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   function updateExercise(snapshot: ExerciseSnapshot): void {
     exerciseView.update(snapshot);
     const profile = profileFromAttempts([...others, snapshot.attempt], profileOptions);
+    header.updateCount(missionEntries([...others, snapshot.attempt], missionFilter()));
     exerciseView.achievements.update(profile.achievements);
     resultEffects.update(snapshot);
     repair.update(snapshot);

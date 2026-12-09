@@ -110,7 +110,7 @@ function row(entry: MissionEntry, actions: MissionActions, mastery: MasterySumma
   const titleId = `mission-${manifest.id}`;
   return h(
     'li',
-    { class: 'mission-row', 'data-mission': manifest.id },
+    { class: 'mission-row', 'data-mission': manifest.id, 'data-category': manifest.vulnerability?.category },
     h(
       'article',
       { class: 'mission-card', 'aria-labelledby': titleId },
@@ -131,7 +131,7 @@ export function missionTable(entries: MissionEntry[], actions: MissionActions, m
   return h(
     'section',
     { class: 'mission-section', 'aria-labelledby': 'table-title' },
-    h('h2', { id: 'table-title' }, '課題の一覧'),
+    h('h2', { id: 'table-title', tabIndex: -1 }, '課題の一覧'),
     h('div', { class: 'mission-table' }, tableHead(), h('ol', { class: 'mission-rows', 'aria-label': '課題の一覧' }, ...tableOrder(entries).map((entry) => row(entry, actions, mastery)))),
   );
 }
