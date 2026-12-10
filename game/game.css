@@ -89,8 +89,13 @@ button:hover { filter: brightness(1.07); }
 .letter:empty { display: none; }
 .letter h2 { font-size: 1.2rem; margin: 0; }
 .letter button { justify-self: start; }
-.archive { color: #fff; background: #172244eb; border-radius: .6rem; padding: .4rem .7rem; }
+.archive { color: #fff; background: #172244eb; border-radius: .6rem; padding: .4rem .7rem; margin: 0; }
+.archive dd { margin: 0; }
+.archive dt:not(:first-child) { margin-top: .45rem; }
 .archive code { overflow-wrap: anywhere; }
+.archive strong { color: #ffe58c; }
+.seal-record { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.seal-sample { width: 6ch; padding: .35rem; font: inherit; }
 @media (max-width: 600px) { .observatory-desk { max-width: 100%; } }
 
 @media (max-width: 600px) { .observatory-lit > :not(.traveller) { margin-right: 0; } }
