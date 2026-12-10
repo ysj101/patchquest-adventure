@@ -22,7 +22,7 @@ test('保存のあるタイトルで、二つ目のボタンの文字が地の�
   await page.goto('/');
   await page.evaluate(() => { localStorage.setItem('patchquest-lantern-journey', 'complete'); });
   await page.reload();
-  const restart = page.getByRole('button', { name: '冒険をはじめる' });
+  const restart = page.getByRole('button', { name: '最初からやり直す' });
   const colors = await restart.evaluate((button) => {
     const style = getComputedStyle(button);
     return { foreground: style.color, background: style.backgroundColor };

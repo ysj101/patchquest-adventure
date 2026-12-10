@@ -2,8 +2,12 @@ import { action, element, image } from './dom';
 import type { Stop } from './journey';
 
 export function title(start: () => void, resume?: () => void): HTMLElement {
-  const controls = element('div', 'actions', action('冒険をはじめる', start, resume ? 'secondary' : 'gold'));
-  if (resume) controls.prepend(action('つづきから', resume, 'gold'));
+  const controls = element('div', 'actions');
+  if (resume) {
+    controls.append(action('つづきから', resume, 'gold'), action('最初からやり直す', () => { confirmRestart(controls, start, resume); }));
+  } else {
+    controls.append(action('冒険をはじめる', start, 'gold'));
+  }
   return element('section', 'scene title-scene',
     image('characters/explorer-idle.png', 'traveller title-traveller'),
     element('div', 'title-copy',
@@ -11,6 +15,16 @@ export function title(start: () => void, resume?: () => void): HTMLElement {
       element('h1', '', 'PatchQuest', element('span', '', 'Adventure')),
       element('p', 'title-line', '川の向こうで、まだ知らない誰かが待っている。'),
       controls));
+}
+
+function confirmRestart(controls: HTMLElement, start: () => void, resume: () => void): void {
+  const warning = element('p', 'restart-warning', 'これまでの旅の記録が消えます');
+  warning.id = 'restart-warning';
+  const keep = action('つづきから', resume, 'gold');
+  const erase = action('これまでの旅を消して最初からはじめる', start);
+  for (const choice of [keep, erase]) choice.setAttribute('aria-describedby', warning.id);
+  controls.replaceChildren(warning, keep, erase);
+  keep.focus();
 }
 
 export function roadMap(stop: Stop | undefined, travel: () => void): HTMLElement {
