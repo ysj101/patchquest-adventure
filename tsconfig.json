@@ -15,20 +15,10 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "allowJs": true,
-    "noEmit": true,
-    "paths": {
-      "@catalog": [
-        "./catalog/index.ts"
-      ]
-    }
+    "noEmit": true
   },
   "include": [
     "game",
-    "platform",
-    "runtimes",
-    "apps",
-    "missions",
-    "catalog",
     "tests",
     "scripts",
     "*.config.ts",

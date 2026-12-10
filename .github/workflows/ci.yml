@@ -1,14 +1,4 @@
-# CI。push（main）と PR ごとに、品質ゲート（pnpm run check と同じ検査：型・lint・重複・未使用コード・演習用の機械を起動しないユニットテスト）と
-# ビルド（DOM 安全性・依存の境界・外部参照の検査を含む）、配布物の確認を行う。PR で走るのはこれだけ。
-# 演習用の機械を起動するユニットテストとカバレッジの下限（pnpm run test:coverage。下限は、機械のテストを含めて満たす）、機械を起動するパックの出荷前検証
-# （pnpm run test:machine-packs。パックを組に分けて別のランナーで並べる）は、main へのマージ後（push）にだけ走らせる。手元では pnpm run check:ci が同じ検査を走らせる。
-# Chrome の E2E とパックの出荷前検証も時間がかかるので、main へのマージ後にだけ走らせる。本物の Linux を動かす「機械」を使う
-# テストは CPU を使い切るので同じ機械の上では並べられない（Issue #173）。そこで別のランナーに分けて並べる：
-# 通常の E2E・機械を使う E2E（1 件ずつしか走らせられないので、組に分ける）・パックごとの出荷前検証。出荷前検証はテストの一覧（パックごとに 1 件）から matrix を作るので、
-# パックを足しても、このファイルを直さずに済む。
-# マージ後のジョブが落ちたら、最後のジョブが Issue を作る（同じ印の開いた Issue があれば、コメントを足す）。
-# 公開サイトは、マージ後のジョブがすべて通ったあとに pages.yml が配信する。
-# 既存の lint 違反は eslint-suppressions.json に記録済みなので、ここで止まるのは新しく増えた問題だけ
+# 品質ゲート、カバレッジ、ブラウザによる配布物の確認。main の検査が通ったコミットを Pages が公開する。
 name: CI
 
 on:
@@ -54,14 +44,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
       # 重複コードを Code Scanning に送り、PR で増えた分を差分として表示する（止めるのは check の check:duplication）
       - run: pnpm exec jscpd --reporters sarif --silent
       - uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
@@ -72,11 +54,11 @@ jobs:
       - run: pnpm run test:unit
       - run: pnpm run build
 
-  machine-coverage:
-    name: 機械を起動するユニットテストとカバレッジの下限
-    if: github.event_name == 'push' # マージ後だけ
+  coverage:
+    name: 判定と保存のカバレッジ
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,169 +69,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 機械の配布物（鍵と中身は、checks のジョブの同じ段を参照）
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
       - run: pnpm run test:coverage
-
-  machine-packs:
-    name: 機械を使うパックの出荷前検証（ユニットテスト ${{ matrix.shard }}）
-    if: github.event_name == 'push' # マージ後だけ
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        # 機械を使うパックを、この数の組に分ける。パックが増えて 1 組が上限に近づいたら、組を増やす
-        shard: ['1/2', '2/2']
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0（版は package.json の packageManager）
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # 機械の配布物（鍵と中身は、checks のジョブの同じ段を参照）
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
-      - run: pnpm run test:machine-packs
-        env:
-          PACK_VERIFICATION_SHARD: ${{ matrix.shard }}
-
-  e2e:
-    name: E2E（機械を使わないもの）
-    if: github.event_name == 'push' # マージ後だけ
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0（版は package.json の packageManager）
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Chrome はランナーに入っているものを使う。機械の配布物はビルドが自分で用意する（このジョブでは機械を起動しない）
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
-      - run: node scripts/build.mjs --test
-      - run: pnpm exec playwright test --project chrome --project chrome-quiet
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-e2e
-          path: test-results/
-          retention-days: 7
-
-  e2e-machine:
-    name: E2E（機械を使うもの）
-    if: github.event_name == 'push' # マージ後だけ
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0（版は package.json の packageManager）
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
-      - run: node scripts/build.mjs --test
-      - run: pnpm exec playwright test --project chrome-machine
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-e2e-machine
-          path: test-results/
-          retention-days: 7
-
-  verify-plan:
-    name: 出荷前検証の一覧
-    if: github.event_name == 'push' # マージ後だけ
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0（版は package.json の packageManager）
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # テストを実行せず、出荷前検証のテスト（パックごとに 1 件）の一覧から matrix を作る
-      - id: matrix
-        run: echo "matrix=$(node scripts/verify-packs-matrix.mjs)" >> "$GITHUB_OUTPUT"
-
-  verify-packs:
-    name: 出荷前検証（${{ matrix.title }}）
-    needs: verify-plan
-    if: github.event_name == 'push' # マージ後だけ
-    runs-on: ubuntu-latest
-    # 本物の Linux を動かす課題の出荷前検証は、機械の中でコマンドを実行する分だけ時間がかかる。テスト自体に時間の上限は置かず（tests/e2e/pack-verification.spec.ts）、固まったときはここで打ち切る
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false # 1 つのパックが落ちても、ほかのパックの結果は最後まで見る
-      matrix: ${{ fromJSON(needs.verify-plan.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0（版は package.json の packageManager）
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
-      # pnpm run verify:packs と同じ（ビルドして chrome-verify を走らせる）。このパックのテストだけに絞る
-      - run: node scripts/build.mjs --test
-      - run: pnpm exec playwright test --project chrome-verify --grep "$PACK_GREP"
-        env:
-          PACK_GREP: ${{ matrix.grep }}
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-verify-${{ strategy.job-index }}
-          path: test-results/
-          retention-days: 7
 
   dist:
     name: 配布物の確認（Chrome）
@@ -265,14 +85,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
       - run: pnpm run test:dist
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -285,7 +97,7 @@ jobs:
   # 同じ失敗を何個も作らないよう、印（ラベル）の付いた開いている Issue があれば、コメントを足す
   notify-failure:
     name: 失敗の通知（Issue）
-    needs: [machine-coverage, machine-packs, e2e, e2e-machine, verify-plan, verify-packs]
+    needs: [checks, coverage, dist]
     if: ${{ always() && github.event_name == 'push' && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -314,7 +126,7 @@ jobs:
           pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0].number // empty')
           if [ -n "$pr" ]; then commit_line="コミット: $SHA（PR #$pr）"; else commit_line="コミット: $SHA"; fi
           {
-            echo "main へのマージ後の検査（機械を起動するテスト・カバレッジの下限・E2E・出荷前検証）が失敗した。"
+            echo "main へのマージ後の検査（品質ゲート・カバレッジ・ブラウザの配布物検査）が失敗した。"
             echo
             echo "失敗したジョブ:"
             echo "$failed"

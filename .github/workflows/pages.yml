@@ -1,7 +1,6 @@
 # 公開版（GitHub Pages）。dist/ をビルドし、静的ファイルとしてそのまま配信する。
 # サーバー側の処理や外部APIはなく、ローカル配布物と同じ成果物を HTTPS で配るだけ（spec §12）。
-# SQLite WASM はメモリ DB を module Worker で使うため COOP/COEP ヘッダは不要で、CSP は index.html の meta で指定している。
-# main への push の CI（ci.yml。E2E・出荷前検証を含む）が成功したあとに、そのコミットを配信する。落ちている間は配信しない。
+# main への push の CI（ci.yml。配布物のブラウザ検査を含む）が成功したあとに、そのコミットを配信する。落ちている間は配信しない。
 # PR の CI の完了では配信しない（PR ごとのプレビューは作らない）。手動の配信（workflow_dispatch）はいつでもできる。
 name: Pages
 
@@ -72,14 +71,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # 演習用の機械（本物の Linux）の配布物と、その元になるもの（docs/machine-sources.md）。配布物を作るには機械を起動して状態を保存するので、
-      # 作ったものを使い回す。鍵は配布物の中身を決めるもの（scripts/build-machine.mjs の inputsHash と同じ範囲）。古い配布物が戻っても、
-      # ビルドが自分で比べて作り直す。元になるものは restore-keys で引き継ぐ
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .machine
-          key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
-          restore-keys: machine-
       - run: pnpm run build
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

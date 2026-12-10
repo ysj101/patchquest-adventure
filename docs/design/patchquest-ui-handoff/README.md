@@ -1,5 +1,7 @@
 # PatchQuest UI/UX リニューアル — 実装引き継ぎパック
 
+この納品は参照画像・素材・トークンの保管場所です。現行の遊びと判定の仕様は [灯橋の旅](../adventure-game/spec.md) にあります。
+
 **デザイン版:** Adventure UI v1.0 / 2026-12-10（JST）
 **実装先:** [ysj101/patchquest-adventure](https://github.com/ysj101/patchquest-adventure)
 **移行元:** [ysj101/patchquest](https://github.com/ysj101/patchquest)

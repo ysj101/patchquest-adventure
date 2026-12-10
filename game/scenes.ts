@@ -18,9 +18,15 @@ export function roadMap(stop: Stop | undefined, travel: () => void): HTMLElement
   const atObservatory = stop === 'observatory' || stop === 'complete';
   return element('section', 'scene map-scene', element('h1', '', '川沿いの地図'),
     element('ol', 'trail',
-      mapStop('灯橋の街', pastBridge ? '開通済み' : '現在地', 'town-point'),
+      mapStop('灯橋の街', bridgeStatus(stop, atObservatory), 'town-point'),
       mapStop('霧の観測所', mapStatus(stop, pastBridge), 'mist-point')),
     action(atObservatory ? '観測所へ戻る' : '旅に戻る', travel, 'gold map-return'));
+}
+
+function bridgeStatus(stop: Stop | undefined, atObservatory: boolean): string {
+  if (atObservatory) return '開通済み';
+  if (stop === 'open') return '開通済み・現在地';
+  return '現在地';
 }
 
 function mapStatus(stop: Stop | undefined, pastBridge: boolean): string {
