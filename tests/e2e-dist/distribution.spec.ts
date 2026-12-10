@@ -23,6 +23,10 @@ test('演習に必要なファイルがすべて同梱され、検証用のペ�
   const wasm = await request.get('/assets/sqlite3.wasm');
   expect(wasm.status()).toBe(200);
   expect(wasm.headers()['content-type']).toBe('application/wasm');
+  for (const path of ['backgrounds/overworld.webp', 'characters/explorer-celebrate.png', 'objects/chest-closed.svg']) {
+    expect((await request.get(`/assets/adventure/${path}`)).status(), path).toBe(200);
+  }
+  expect((await request.get('/assets/adventure/backgrounds/overworld-wide.webp')).status()).toBe(404);
   expect((await request.get('/test/runtime.html')).status()).toBe(404);
 });
 
