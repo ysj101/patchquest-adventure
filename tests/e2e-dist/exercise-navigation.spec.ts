@@ -26,7 +26,8 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await page.getByRole('button', { name: '地図', exact: true }).click();
   await expect(page.getByText('開通済み・現在地')).toBeVisible();
   await expect(page.getByText('次の行き先')).toBeVisible();
-  await page.getByRole('button', { name: '旅に戻る' }).click();
+  await page.getByRole('button', { name: '灯橋の街へ戻る' }).click();
+  await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '川の向こうへ渡る' }).click();
   const choose = (name: string) => page.getByRole('button', { name: `${name}紐の便り` }).click();
   const calculate = page.getByRole('button', { name: '封印を計算する' });
@@ -67,6 +68,10 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await readSample();
   await matching.click();
   await deliver.click();
+  await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
+  await page.getByRole('button', { name: '地図を見る' }).click();
+  await expect(page.getByText('復旧済み・現在地')).toBeVisible();
+  await page.getByRole('button', { name: '霧の観測所へ戻る' }).click();
   await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'つづきから' }).click();
