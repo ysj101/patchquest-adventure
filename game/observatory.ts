@@ -14,10 +14,7 @@ export function mistObservatory(restore: () => void): HTMLElement {
   feedback.setAttribute('role', 'status');
   const progress = element('p', 'instruction', '違う便りを仕分けてから 控えと同じ便りをリオに届けよう');
   const comparison = makeComparison(progress, feedback, restore);
-  const choices = letters.map(({ name, message }) => action(name, () => {
-    feedback.textContent = '';
-    showLetter(letter, name, message, feedback, comparison);
-  }));
+  const choices = letters.map((sealed) => letterChoice(sealed, letter, feedback, comparison));
   scene.append(element('h1', 'place-title', '霧の観測所'),
     image('characters/explorer-back.png', 'traveller observatory-traveller'),
     element('div', 'observatory-desk',
@@ -27,14 +24,26 @@ export function mistObservatory(restore: () => void): HTMLElement {
   return scene;
 }
 
+function letterChoice({ name, message }: typeof letters[number], letter: HTMLElement, feedback: HTMLElement, comparison: Comparison): HTMLButtonElement {
+  const markSorted = () => { choice.textContent = `${name}（仕分け済み）`; };
+  const choice = action(name, () => {
+    feedback.textContent = '';
+    showLetter(letter, name, message, feedback, (calculated, playerFoundMatch, controls) => {
+      comparison(calculated, playerFoundMatch, controls, markSorted);
+    });
+  });
+  return choice;
+}
+
 function makeComparison(progress: HTMLElement, feedback: HTMLElement, restore: () => void) {
   let sorted = false;
-  return (calculated: string, playerFoundMatch: boolean, controls: HTMLElement) => {
+  return (calculated: string, playerFoundMatch: boolean, controls: HTMLElement, markSorted: () => void) => {
     const matches = calculated === archiveSeal;
     if (matches !== playerFoundMatch) {
       feedback.textContent = '判断が封印の並びと合わないので左からもう一度見比べよう';
     } else if (!matches) {
       sorted = true;
+      markSorted();
       progress.textContent = '次は控えと同じ便りをリオに届けよう';
       feedback.textContent = '封印が控えと違う便りを仕分けたよ';
     } else if (!sorted) {
@@ -48,7 +57,8 @@ function makeComparison(progress: HTMLElement, feedback: HTMLElement, restore: (
   };
 }
 
-type Compare = ReturnType<typeof makeComparison>;
+type Comparison = ReturnType<typeof makeComparison>;
+type Compare = (calculated: string, playerFoundMatch: boolean, controls: HTMLElement) => void;
 
 function showLetter(letter: HTMLElement, name: string, message: string, feedback: HTMLElement, compare: Compare): void {
   const calculate = action('封印を計算する', () => {
