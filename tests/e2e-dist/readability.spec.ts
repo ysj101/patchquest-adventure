@@ -29,3 +29,16 @@ test('保存のあるタイトルで、二つ目のボタンの文字が地の�
   });
   expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThanOrEqual(minimumTextContrast);
 });
+
+test('電話の幅で文字を200%にしても、タイトルの文字が場面の外へ出ない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const overflowing = await page.locator('.title-scene').evaluate((scene) => {
+    const sceneRight = scene.getBoundingClientRect().right;
+    return [...scene.querySelectorAll('.title-copy *')]
+      .filter((node) => node.getBoundingClientRect().right > sceneRight)
+      .map((node) => node.textContent);
+  });
+  expect(overflowing).toEqual([]);
+});
