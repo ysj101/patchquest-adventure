@@ -1,7 +1,5 @@
 import { action, element, image } from './dom';
-import { archiveSeal, letterSeal } from './seal';
-
-const sealSampleLength = 4;
+import { archiveSeal, letterSeal, matchesSealStart, sealSampleLength } from './seal';
 
 const letters = [
   { name: '青い紐の便り', message: '霧が明けたら、川沿いの展望灯を消してください。' },
@@ -83,7 +81,7 @@ function showComparison(calculate: HTMLButtonElement, calculated: string, feedba
   sample.autocomplete = 'off';
   const controls = element('div', 'letters');
   const record = (matches: boolean) => {
-    if (sample.value.trim().toLowerCase() === calculated.slice(0, sealSampleLength)) compare(calculated, matches, controls);
+    if (matchesSealStart(sample.value, calculated)) compare(calculated, matches, controls);
     else {
       feedback.textContent = '便りの封印の太字を見て先頭の4文字を入れよう';
       sample.focus();
