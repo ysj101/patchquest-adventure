@@ -2,6 +2,7 @@ import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
 import { mistObservatory } from './observatory';
+import { nextOverlay, type Overlay, readOverlay } from './overlay-history';
 import { reward, roadMap, title } from './scenes';
 
 const main = element('main', '');
@@ -20,7 +21,7 @@ let atTitle = true;
 function display(scene: HTMLElement): void {
   main.replaceChildren(scene);
   header.replaceChildren(element('span', 'brand', image('objects/flag.svg'), 'PatchQuest'));
-  if (!atTitle) header.append(action('地図', showMap, 'nav-button'), action('タイトル', showTitle, 'nav-button'));
+  if (!atTitle) header.append(action('地図', () => { openOverlay('map'); }, 'nav-button'), action('タイトル', () => { openOverlay('title'); }, 'nav-button'));
   const heading = scene.querySelector('h1');
   if (heading) focusHeading(heading);
   window.scrollTo(0, 0);
@@ -29,7 +30,25 @@ function display(scene: HTMLElement): void {
 function move(next: Stop): void {
   stop = next;
   if (!saveStop(journeyStorage, next)) status.textContent = 'このブラウザでは旅を保存できません。';
-  showStop();
+  returnToJourney();
+}
+
+function openOverlay(overlay: Overlay): void {
+  const entry = nextOverlay(readOverlay(history.state), overlay);
+  if (entry) history.pushState(entry, '');
+  showView(overlay);
+}
+
+function returnToJourney(): void {
+  const depth = readOverlay(history.state)?.depth;
+  if (depth) history.go(-depth);
+  else showStop();
+}
+
+function showView(overlay: Overlay | undefined): void {
+  if (overlay === 'map') showMap();
+  else if (overlay === 'title') showTitle();
+  else showStop();
 }
 
 function showTitle(): void {
@@ -37,11 +56,11 @@ function showTitle(): void {
   display(title(() => {
     crossing = undefined;
     move('bridge');
-  }, stop ? showStop : undefined));
+  }, stop ? returnToJourney : undefined));
 }
 
 function showMap(): void {
-  display(roadMap(stop, showStop));
+  display(roadMap(stop, returnToJourney));
 }
 
 function showStop(): void {
@@ -58,7 +77,7 @@ function showStop(): void {
     case 'complete':
       display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
         '文面から計算したハッシュを比べると 内容が同じか確かめられる',
-        action('地図を見る', showMap, 'gold'), 'observatory-lit'));
+        action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
     default:
       crossing ??= lanternBridge(() => move('open'));
@@ -66,5 +85,6 @@ function showStop(): void {
   }
 }
 
+window.addEventListener('popstate', () => { showView(readOverlay(history.state)?.overlay); });
 document.body.append(header, main, status);
 showTitle();
