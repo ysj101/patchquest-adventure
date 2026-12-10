@@ -7,7 +7,8 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await expect(page.getByRole('heading', { name: 'PatchQuest Adventure' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'つづきから' })).toHaveCount(0);
   await page.getByRole('button', { name: '冒険をはじめる' }).click();
-  await page.getByRole('button', { name: 'レバーを引く' }).click();
+  await expect(page.getByText('ゴール　橋を下ろして向こう岸へ渡る')).toBeVisible();
+  await page.getByRole('button', { name: '橋を動かしてみる' }).click();
   const status = page.locator('.reaction');
   await expect(status).toContainText('上がったまま');
   await page.getByRole('radio', { name: '片方でも' }).check();
@@ -17,9 +18,9 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await page.getByRole('radio', { name: '両方そろったら' }).check();
   await page.getByRole('button', { name: '電源 入' }).click();
   await trial.click();
-  await expect(status).toContainText('二つの合図を入れて');
+  await expect(status).toContainText('電源と許可を両方入れて');
   await page.getByRole('button', { name: '電源 切' }).click();
-  await expect(status).toHaveText('橋が下りた。');
+  await expect(status).toHaveText('橋が下りた');
   await trial.click();
   await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '地図', exact: true }).click();
