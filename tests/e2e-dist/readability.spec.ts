@@ -42,3 +42,17 @@ test('電話の幅で文字を200%にしても、タイトルの文字が場面�
   });
   expect(overflowing).toEqual([]);
 });
+
+test('電話の幅で文字を200%にしても、上の帯がはみ出さず、ボタンの名前が一続きで読める', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: '冒険をはじめる' }).click();
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const layout = await page.evaluate(() => ({
+    pageScrollsSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    brokenLabels: [...document.querySelectorAll('.banner button')]
+      .filter((button) => button.getBoundingClientRect().height > 2 * parseFloat(getComputedStyle(button).lineHeight))
+      .map((button) => button.textContent),
+  }));
+  expect(layout).toEqual({ pageScrollsSideways: false, brokenLabels: [] });
+});
