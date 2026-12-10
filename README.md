@@ -142,6 +142,6 @@ main へのマージ後（push）だけ、次も実行します。
 
 正規表現エンジン PCRE2 は、公式のソースから自分でビルドしたものを同梱します（[docs/pcre2-wasm.md](docs/pcre2-wasm.md)）。配布物には、版・ソースコードの入手先・ライセンスの全文を `assets/pcre2.LEGAL.txt` として同梱します。
 
-GPL・LGPL・MPL のソフトウェアに対応するソースコード（上流のソースと、Alpine Linux のビルド定義）は、このリポジトリのリリース [machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1) に、バイナリと一緒に置いてあります。
+GPL・LGPL・MPL のソフトウェアに対応するソースコード（上流のソースと、Alpine Linux のビルド定義）は、移行元 PatchQuest の保管用リリース [machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1) に、バイナリと一緒に置いてあります。
 
 効果音は初期値オフです。設定で音量とオン／オフを変更でき、同梱コードで合成するため外部通信は行いません。

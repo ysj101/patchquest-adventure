@@ -4,7 +4,7 @@
 
 ## 1. 保管場所
 
-取得物は、このリポジトリの GitHub のリリース [machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1) に置いてある。PatchQuest 本体のリリースではなく、取得物を置くためだけのもの（「最新のリリース」にはしない）。
+現在の取得物は、移行元 `ysj101/patchquest` の保管用リリース [machine-sources-1](https://github.com/ysj101/patchquest/releases/tag/machine-sources-1) にある。Adventure 用に保管物を更新する場合は、`ysj101/patchquest-adventure` に保管用のリリースを作る。
 
 | 取得するもの | ファイル | 配布元 |
 | - | - | - |
@@ -31,14 +31,14 @@
 ## 2. 版を上げる手順
 
 1. **上げる版を決める。** Alpine Linux の同じ系列（いまは v3.24）で、最小構成・`linux-virt`・`sudo`・`zlib`・`git`・`pcre2`・`openssh-keygen`・`vim`・`libncursesw`・`ncurses-terminfo-base`・`pixman` の新しい版を調べる。`vim` は実行ファイルのパッケージだけを入れ、設定ファイル一式（`vim-common`）は入れない。版を上げたら、`vim` が必要とする共有ライブラリ（`.PKGINFO` の `depend = so:…`）が変わっていないかを確かめる。系列そのものを上げるとき（v3.25 など）は、`sudo`・`git`・`ssh-keygen` が必要とする共有ライブラリが最小構成に入っているかも確かめる（足りなければ `SOURCES` にパッケージを足す）。BIOS は、v86 の npm パッケージの版を上げたときに、同じコミットのものへ替える。
-2. **`scripts/machine-sources.mjs` を書き換える。** `SOURCES` の `file`・`upstream`・`sha256` と、`MIRROR` の番号（`machine-sources-2` など）を上げる。ハッシュは、取得したファイルを `shasum -a 256` に通して求める。カーネルの版を上げたら、`scripts/build-machine.mjs` の `OVERLAY_MODULE`（モジュールのパスにカーネルの版が入っている）も替える。
+2. **`scripts/machine-sources.mjs` を書き換える。** `SOURCES` の `file`・`upstream`・`sha256` を更新し、`MIRROR` を `ysj101/patchquest-adventure` の新しいリリース（`machine-sources-2` など）へ向ける。ハッシュは、取得したファイルを `shasum -a 256` に通して求める。カーネルの版を上げたら、`scripts/build-machine.mjs` の `OVERLAY_MODULE`（モジュールのパスにカーネルの版が入っている）も替える。
 3. **機械を作る。** `node scripts/build-machine.mjs` を実行する。新しいリリースはまだないので、配布元から取得した旨の警告が出る。
 4. **動作を確かめる。** `pnpm run check:ci` を通す（機械を起動するユニットテストを含む。`pnpm run check` には含まれない。E2E と出荷前検証は、マージ後の CI で確かめる）。sudo や BusyBox の出力の文言が変わると、共通テスト（`apps/shell/tests.ts`）や課題パックの検証が落ちることがある。
 5. **対応するソースコードを集める。** GPL・LGPL・MPL の部品（カーネル・BusyBox・apk-tools・pax-utils・alpine-baselayout・musl・ca-certificates・git・SeaBIOS）について、上流のソースと Alpine Linux のビルド定義（aports）を取得する。ビルド定義のコミットは、最小構成の `lib/apk/db/installed` の `c:` の行と、apk の `.PKGINFO` の `commit` にある。上流のソースは、ビルド定義（`APKBUILD`）の `sha512sums` と一致することを確かめる。同梱するソフトウェアの一覧（`scripts/machine-licenses.mjs` の `COMPONENTS`）の版・ライセンス・ソースコードのファイル名と、ライセンス文（`scripts/machine-licenses/`。上流のソースから取り出したもの）も合わせて直す。一覧が実物と食い違うと、`tests/unit/machine-licenses.test.ts` が落ちる。
 6. **新しいリリースを作って置く。** 取得物の場所は `node scripts/build-machine.mjs --sources` が 1 行ずつ出す。
 
    ```sh
-   gh release create machine-sources-2 --latest=false --title "演習用の機械の取得物とソースコード（machine-sources-2）" --notes-file <対応表を書いたファイル> $(node scripts/build-machine.mjs --sources) <集めたソースコード>
+   gh release create machine-sources-2 --repo ysj101/patchquest-adventure --latest=false --title "演習用の機械の取得物とソースコード（machine-sources-2）" --notes-file <対応表を書いたファイル> $(node scripts/build-machine.mjs --sources) <集めたソースコード>
    ```
 
 7. **保管場所から取得できることを確かめる。** `.machine/cache/` の中身を別の場所へ移してから `node scripts/build-machine.mjs --sources` を実行し、警告が出ないことを見る（リリースを作った直後の数十秒は、添付が 404 になることがある）。
@@ -48,10 +48,10 @@
 
 ## 3. 取得物を足すだけのとき
 
-新しいパッケージを足すだけで、いまある取得物の版を変えないときは、リリースを作り直さず、いまのリリースに足す（`MIRROR` は変えない）。`SOURCES` に足し、上の手順 3〜5 を行ってから、足した取得物と、対応するソースコードを置く。
+現在の `MIRROR` が移行元のリリースを指す場合は、手順 2〜8 に沿って Adventure の保管用リリースを作る。すでに Adventure のリリースを指していて既存の取得物の版が変わらない場合は、手順 3〜5 を行い、`MIRROR` に指定された Adventure のリリースに取得物と対応するソースコードを追加する。
 
 ```sh
-gh release upload machine-sources-1 <足した取得物> <集めたソースコード>
+gh release upload <MIRRORのタグ> --repo ysj101/patchquest-adventure <足した取得物> <集めたソースコード>
 ```
 
 リリースの説明の対応表と、`SHA256SUMS` にも足す。置くまでは、ビルドが配布元から取得して警告を出す。同梱する案内（`assets/linux-machine.LEGAL.txt`）が挙げるソースコードは、置くまで保管場所にないので、配布（main へのマージ）の前に置く。
