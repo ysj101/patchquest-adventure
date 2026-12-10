@@ -73,24 +73,41 @@ async function printSeals(calculate: HTMLButtonElement, letter: HTMLElement, mes
 }
 
 function showComparison(calculate: HTMLButtonElement, calculated: string, feedback: HTMLElement, compare: Compare): void {
+  const error = element('p', 'sample-error');
+  error.id = 'seal-sample-error';
+  const sample = sealSampleInput(error);
+  const controls = element('div', 'letters');
+  const record = (matches: boolean) => {
+    if (matchesSealStart(sample.value, calculated)) {
+      markSample(sample, error, '');
+      compare(calculated, matches, controls);
+    } else {
+      markSample(sample, error, '便りの封印の太字を見て先頭の4文字を入れよう');
+      feedback.textContent = '';
+      sample.focus();
+    }
+  };
+  controls.append(action('控えと違う', () => { record(false); }), action('控えと同じ', () => { record(true); }));
+  calculate.replaceWith(sealPair(calculated), element('p', '', '二つの封印を左から見比べて同じか確かめよう'),
+    element('label', 'seal-record', '便りの封印の先頭4文字', sample), error, controls);
+  sample.focus();
+}
+
+function sealSampleInput(error: HTMLElement): HTMLInputElement {
   const sample = element('input', 'seal-sample');
   sample.type = 'text';
   sample.maxLength = sealSampleLength;
   sample.spellcheck = false;
   sample.autocapitalize = 'off';
   sample.autocomplete = 'off';
-  const controls = element('div', 'letters');
-  const record = (matches: boolean) => {
-    if (matchesSealStart(sample.value, calculated)) compare(calculated, matches, controls);
-    else {
-      feedback.textContent = '便りの封印の太字を見て先頭の4文字を入れよう';
-      sample.focus();
-    }
-  };
-  controls.append(action('控えと違う', () => { record(false); }), action('控えと同じ', () => { record(true); }));
-  calculate.replaceWith(sealPair(calculated), element('p', '', '二つの封印を左から見比べて同じか確かめよう'),
-    element('label', 'seal-record', '便りの封印の先頭4文字', sample), controls);
-  sample.focus();
+  sample.setAttribute('aria-describedby', error.id);
+  return sample;
+}
+
+function markSample(sample: HTMLInputElement, error: HTMLElement, message: string): void {
+  error.textContent = message;
+  if (message) sample.setAttribute('aria-invalid', 'true');
+  else sample.removeAttribute('aria-invalid');
 }
 
 function sealPair(calculated: string): HTMLElement {

@@ -47,7 +47,7 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await expect(seals.last()).toHaveText(archive ?? '');
   await expect(deliver).toHaveCount(0);
   await matching.click();
-  await expect(status).toContainText('先頭の4文字');
+  await expect(sample).toHaveAccessibleDescription('便りの封印の太字を見て先頭の4文字を入れよう');
   await expect(deliver).toHaveCount(0);
   await readSample();
   await matching.click();
