@@ -23,6 +23,7 @@ main { padding: clamp(.5rem, 1.5vw, 1.25rem); max-width: 1500px; margin-inline: 
 .title-copy h1 span { display: block; color: #fff3b4; }
 .title-line { font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.restart-warning { flex-basis: 100%; font-weight: 800; }
 .gold { background: linear-gradient(#ffe483,#ffc42d); border: 1px solid #946205; border-bottom: 4px solid #c2840d; color: #322800; box-shadow: 0 4px 10px #14244533; }
 .secondary, .signal { color: #172244; background: #f1f6ff; }
 button:hover { filter: brightness(1.07); }
