@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { listFiles } from './scan.mjs';
 
-const ROOTS = ['platform', 'runtimes/browser'];
+const ROOTS = ['platform', 'runtimes/browser', 'game'];
 const EXCLUDED = ['runtimes/browser/preview'];
 const FORBIDDEN = [/\.innerHTML\s*=/, /\.outerHTML\s*=/, /\.srcdoc\s*=/, /\b(innerHTML|outerHTML|srcdoc)\s*:/, /insertAdjacentHTML/, /document\.write/, /\beval\s*\(/, /new\s+Function\s*\(/];
 
