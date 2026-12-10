@@ -149,7 +149,6 @@ const tasks = [
   build({ ...common, entryPoints: { page: 'runtimes/browser/pages/page.ts' }, format: 'iife', outdir: `${outdir}/assets` }),
   buildSandboxDocument('runtimes/browser/preview/preview.sandbox.html', `${outdir}/assets/preview.html`),
   cp('platform/ui/avatars', `${outdir}/assets/avatars`, { recursive: true }),
-  cp('platform/ui/brand', `${outdir}/assets/brand`, { recursive: true }),
   ...adventureAssetFolders.map((folder) =>
     cp(join(adventureAssets, folder), join(outdir, 'assets/adventure', folder), { recursive: true }),
   ),
