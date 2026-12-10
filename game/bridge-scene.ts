@@ -3,17 +3,16 @@ import { action, element, image } from './dom';
 
 export function lanternBridge(open: () => void): HTMLElement {
   const scene = element('section', 'scene bridge-scene');
-  const story = element('p', 'speech', '橋守のミナ「橋が動かなくて、向こう岸の荷車が待っているの。」');
-  const direction = element('p', 'instruction', 'まず「レバーを引く」で、橋の反応を見よう。');
+  const story = element('p', 'speech', '橋守のミナ「向こう岸で待ってる荷車のために橋を下ろしてくれる？」');
+  const direction = element('p', 'instruction', 'ゴール　橋を下ろして向こう岸へ渡る');
   const result = element('p', 'reaction');
   result.setAttribute('role', 'status');
   const repair = element('div', 'console');
-  const lever = action('レバーを引く', () => {
+  const tryBridge = action('橋を動かしてみる', () => {
     operate();
-    result.textContent = `二つの合図は届いた。${result.textContent}`;
-    direction.textContent = 'ミナ「二つとも来たのにね。橋の操作盤を見てみよう。」';
-    lever.remove();
-    story.remove();
+    result.prepend('電源と許可は入っている', element('br', ''));
+    story.textContent = 'ミナ「橋を動かす電源と安全を確認したわたしの許可が必要だよ」';
+    tryBridge.remove();
     repair.hidden = false;
     repair.querySelector('button')?.focus();
   }, 'gold');
@@ -22,7 +21,7 @@ export function lanternBridge(open: () => void): HTMLElement {
   scene.append(element('h1', 'place-title', '灯橋の街'),
     image('characters/explorer-back.png', 'traveller bridge-traveller'),
     image('world/mina.png', 'traveller keeper', '灯りを持った橋守のミナ'),
-    element('div', 'field-notes', story, direction, lever, repair, result));
+    element('div', 'field-notes', direction, story, tryBridge, result, repair));
   return scene;
 }
 
@@ -32,16 +31,16 @@ function installConsole(scene: HTMLElement, repair: HTMLElement, result: HTMLEle
   const paintBridge = () => {
     const down = bridgeDown(relay, signals);
     scene.classList.toggle('bridge-down', down);
-    result.textContent = down ? '橋が下りた。' : '橋は上がったまま。';
+    result.textContent = down ? '橋が下りた' : '橋は上がったまま';
   };
-  const wiring = element('fieldset', 'wiring', element('legend', '', '合図をどうつなぐ？'));
+  const wiring = element('fieldset', 'wiring', element('legend', '', '橋を下ろす条件を選ぼう'));
   for (const [value, label] of [['disconnected', 'つながない'], ['either', '片方でも'], ['both', '両方そろったら']] as const) {
     wiring.append(relayOption(value, label, () => {
       relay = value;
       paintBridge();
     }));
   }
-  repair.append(element('div', 'signals', signal('電源', signals, 'power', paintBridge), signal('橋守の合図', signals, 'keeper', paintBridge)),
+  repair.append(element('div', 'signals', signal('電源', signals, 'power', paintBridge), signal('ミナの許可', signals, 'keeper', paintBridge)),
     wiring, action('試運転する', () => verify(relay, signals, result, open), 'gold'), hint());
   return paintBridge;
 }
@@ -70,14 +69,16 @@ function verify(relay: Relay, signals: Signals, result: HTMLElement, open: () =>
   const failed = inspectBridge(relay);
   if (!failed) {
     if (bridgeDown(relay, signals)) open();
-    else result.textContent = 'ミナ「点検は通ったよ。二つの合図を入れて、レバーを動かそう。」';
+    else result.textContent = 'ミナ「電源と許可を両方入れてもう一度試運転しよう」';
     return;
   }
-  const description = failed.power && failed.keeper ? '両方の合図が来ても下りなかった。' : '片方の合図だけで橋が下りてしまった。';
-  result.textContent = `ミナ「${description}つなぎ方を変えて、もう一度試そう。」`;
+  const description = failed.power && failed.keeper
+    ? '電源と許可があっても橋が下りない'
+    : '片方の合図だけで橋が下りると安全を確かめられない';
+  result.replaceChildren(description, element('br', ''), 'つなぎ方を変えてもう一度試運転しよう');
 }
 
 function hint(): HTMLElement {
   return element('details', 'hint', element('summary', '', 'ミナに聞く'),
-    element('p', '', '電源があっても、わたしが安全を確認するまでは橋を上げておきたいの。'));
+    element('p', '', '電源を入れたまま許可だけ切ると橋はどうなるかな？'));
 }

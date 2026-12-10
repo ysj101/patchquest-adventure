@@ -48,8 +48,8 @@ function showStop(): void {
   atTitle = false;
   switch (stop) {
     case 'open':
-      display(reward('灯橋が開通した！', 'ミナ「ありがとう。向こう岸へ渡れるよ！」',
-        '二つの条件がそろったときだけ動く仕組みを、論理積という。',
+      display(reward('灯橋が開通した！', 'ミナ「ありがとう！ これで荷車も渡れるよ」',
+        '二つの条件がそろったときにだけ動く仕組みを論理積という',
         action('川の向こうへ渡る', () => move('observatory'), 'gold')));
       break;
     case 'observatory':
