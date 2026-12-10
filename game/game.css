@@ -80,3 +80,14 @@ button:hover { filter: brightness(1.07); }
   .console { gap: .4rem; padding: .6rem; }
   .reward-scene { gap: .4rem; }
 }
+
+.observatory-desk { display: grid; position: relative; z-index: 2; gap: .6rem; max-width: min(40rem, 74%); }
+.observatory-traveller { right: 1%; }
+.letters { display: flex; flex-wrap: wrap; gap: .5rem; }
+.letter { padding: .75rem 1rem; background: #fff3d4; border-radius: .85rem; box-shadow: 0 4px 15px #1924415c; display: grid; gap: .6rem; }
+.letter:empty { display: none; }
+.letter h2 { font-size: 1.2rem; margin: 0; }
+.letter button { justify-self: start; }
+.archive { color: #fff; background: #172244eb; border-radius: .6rem; padding: .4rem .7rem; }
+.archive code { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .observatory-desk { max-width: 100%; } }

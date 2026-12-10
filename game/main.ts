@@ -1,6 +1,7 @@
 import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
+import { mistObservatory } from './observatory';
 import { reward, roadMap, title } from './scenes';
 
 const main = element('main', '');
@@ -44,9 +45,12 @@ function showStop(): void {
         action('川の向こうへ渡る', () => move('observatory'), 'gold')));
       break;
     case 'observatory':
+      display(mistObservatory(() => move('complete')));
+      break;
     case 'complete':
-      display(element('section', 'scene arrival-scene', element('h1', 'place-title', '霧の観測所'),
-        element('p', 'speech', 'ここが川の向こう。奥に、まだ暗い展望灯が見える。')));
+      display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
+        '文面から作った封印を比べると、内容が同じか確かめられる。',
+        action('川沿いの地図を見る', showMap, 'gold')));
       break;
     default:
       display(lanternBridge(() => move('open')));
