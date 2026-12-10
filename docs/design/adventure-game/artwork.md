@@ -4,14 +4,14 @@
 
 | 素材 | 採用箇所・用途 | 表示サイズ | 状態変化または未使用理由 |
 | --- | --- | --- | --- |
-| `backgrounds/cave.webp` | 導入とプレイの洞窟 | カード全幅・最大約 510px 高 | 挑戦中は同じ場所を示す |
-| `backgrounds/clear-stage.webp` | クリア場面 | 全幅・約 700px 高 | 判定が揃ってから表示 |
+| `backgrounds/cave.webp` | 導入とプレイの洞窟 | カード全幅・最大約 530px 高 | 挑戦中は同じ場所を示す |
+| `backgrounds/clear-stage.webp` | クリア場面 | 全幅・最大約 730px 高 | 判定が揃ってから表示 |
 | `backgrounds/clear-wide.webp` | 設計資料 | — | 継ぎ目の見え方を避けるため四角い素材を採用 |
 | `backgrounds/overworld-wide.webp` | 設計資料 | — | 継ぎ目の見え方を避けるため四角い素材を採用 |
-| `backgrounds/overworld.webp` | ホームの世界 | 全幅・約 620px 高 | 地点を選ぶ間に表示 |
-| `characters/explorer-back.png` | プレイの冒険者 | 175–340px 四方 | 調べる、修正する |
-| `characters/explorer-celebrate.png` | クリアの冒険者 | 170–370px 四方 | 実測と理解確認の達成後 |
-| `characters/explorer-idle.png` | ホームと導入の冒険者 | 200–410px 四方 | 依頼を選ぶ、引き受ける |
+| `backgrounds/overworld.webp` | ホームの世界 | 全幅・390–690px 高 | 地点を選ぶ間に表示 |
+| `characters/explorer-back.png` | プレイの冒険者 | 175–350px 四方 | 調べる、修正する |
+| `characters/explorer-celebrate.png` | クリアの冒険者 | 155–405px 四方 | 実測と理解確認の達成後 |
+| `characters/explorer-idle.png` | ホームと導入の冒険者 | 175–425px 四方 | 依頼を選ぶ、引き受ける |
 | `icons/alert.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/arrow-left.svg` | ホームへ戻る | 18–42px 幅 | 該当の操作や到達状態を表示 |
 | `icons/book.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
@@ -45,7 +45,7 @@
 | `icons/trophy.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/user.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/wrench.svg` | 修正する | 18–42px 幅 | 該当の操作や到達状態を表示 |
-| `objects/chest-closed.svg` | 導入・プレイの宝箱 | 105–180px 幅 | 修正前と検証未完了 |
-| `objects/chest-open.svg` | クリア・完了した地点 | 32–210px 幅 | 検証と理解確認の達成後 |
-| `objects/flag.svg` | ヘッダー・地点・favicon | 24–48px 幅 | 現在地と地点選択 |
+| `objects/chest-closed.svg` | 導入・プレイの宝箱 | 94–185px 幅 | 修正前と検証未完了 |
+| `objects/chest-open.svg` | クリア・完了した地点 | 地点の小枠・クリア場面で100–225px 幅 | 検証と理解確認の達成後 |
+| `objects/flag.svg` | ヘッダーと favicon | ヘッダーで30–50px 幅 | 全場面の目印 |
 | `objects/ribbon.svg` | クリア見出し | 260–560px 幅 | クリア時に表示 |
