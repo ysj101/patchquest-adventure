@@ -1,7 +1,9 @@
 // テスト用ビルド（--test）のカタログ。同梱分にテスト専用のアプリとパック（同梱パックが対象にしていない擬似シェルを含む）を加え、
 // 各パックの開発用の検証データ（missions/<課題>/__tests__/verification.ts）の実装を登録する
 import { shellApp } from '../../apps/shell';
-import { catalog as bundled } from '../../catalog';
+import { adventure } from '../../catalog';
+import { catalog as bundled } from '../../catalog/library';
+
 import { cspVerification } from '../../missions/csp/__tests__/verification';
 import { errorLeakVerification } from '../../missions/error-leak/__tests__/verification';
 import { filePermissionVerification } from '../../missions/file-permission/__tests__/verification';
@@ -67,3 +69,5 @@ export const catalog: Catalog = {
   apps: [...bundled.apps, shellApp, testApp],
   packs: [...bundled.packs.map(withVerification), testPack, shellTestPack, brokenPack, betaPack, advancedPack],
 };
+
+export { adventure };

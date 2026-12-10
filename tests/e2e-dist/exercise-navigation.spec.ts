@@ -1,17 +1,11 @@
-import { enterWorkbench, expect, test } from '../e2e/fixtures';
+import { expect, gamePreview, startQuest, test } from '../e2e/fixtures';
 
-test('配布物の演習画面で調査と対策を行き来できる', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'まずは練習（3 分）' }).click();
-  await enterWorkbench(page);
-
-  const investigation = page.getByRole('heading', { name: '調査', exact: true });
-  const repair = page.getByRole('heading', { name: '対策', exact: true });
-  await expect(investigation).toBeVisible();
-  await page.getByRole('button', { name: '対策へ進む', exact: true }).click();
-  await expect(repair).toBeFocused();
-  await expect(investigation).toBeHidden();
-  await page.getByRole('button', { name: '調査へ戻る', exact: true }).click();
-  await expect(investigation).toBeFocused();
-  await expect(repair).toBeHidden();
+test('配布物でクエストを開き、教材内の操作が次の場面を開く', async ({ page }) => {
+  await startQuest(page);
+  const advance = page.getByRole('button', { name: '修正に進む' });
+  await expect(advance).toBeDisabled();
+  await gamePreview(page).getByRole('button', { name: /新しいメモ/ }).click();
+  await advance.click();
+  await expect(page.getByRole('heading', { name: '直す', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: '修正して確かめる' })).toBeVisible();
 });

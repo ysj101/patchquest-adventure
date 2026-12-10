@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { Checker, isJsonObject, isJsonValue, isOneOf, keysOf, recordOf } from '../../platform/contract';
-import { checkProfile, ProgressFormatError } from '../../platform/progress/schema';
 
 describe('isOneOf', () => {
   it('選択肢と同じ値だけを受け付け、型の違う値は受け付けない', () => {
@@ -79,18 +78,5 @@ describe('Checker', () => {
     expect(checker.errors).toEqual([]);
     expect(checker.json('body', { a: NaN })).toBeNull();
     expect(checker.errors).toEqual(['body: JSON の値が必要です']);
-  });
-});
-
-describe('checkProfile', () => {
-  it('保存しておいた記録を、検査した形で返す', () => {
-    expect(checkProfile({ xp: { total: 30 }, weeklyGoal: 'few' })).toEqual({ xp: { total: 30 }, weeklyGoal: 'few' });
-    expect(checkProfile({})).toEqual({});
-  });
-
-  it('形の壊れた記録は、黙って使わずに ProgressFormatError にする', () => {
-    for (const value of [null, 'text', [], { xp: { total: -1 } }, { xp: 'many' }, { weeklyGoal: 'unknown' }]) {
-      expect(() => checkProfile(value), JSON.stringify(value)).toThrow(ProgressFormatError);
-    }
   });
 });
