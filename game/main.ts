@@ -57,7 +57,7 @@ function showStop(): void {
       break;
     case 'complete':
       display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
-        '文面から作った封印を比べると、内容が同じか確かめられる。',
+        '文面から計算したハッシュを比べると 内容が同じか確かめられる',
         action('川沿いの地図を見る', showMap, 'gold'), 'observatory-lit'));
       break;
     default:
