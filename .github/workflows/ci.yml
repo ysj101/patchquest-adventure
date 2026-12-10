@@ -159,15 +159,10 @@ jobs:
           retention-days: 7
 
   e2e-machine:
-    name: E2E（機械を使うもの ${{ matrix.shard }}）
+    name: E2E（機械を使うもの）
     if: github.event_name == 'push' # マージ後だけ
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        # 機械を起動するテストは 1 件ずつしか走らせられないので、この数の組に分けて、別のランナーで並べる。1 組が上限に近づいたら、組を増やす
-        shard: ['1/2', '2/2']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -187,13 +182,11 @@ jobs:
           key: machine-${{ hashFiles('scripts/build-machine.mjs', 'scripts/cpio.mjs', 'scripts/machine-sources.mjs', 'apps/shell/linux/guest/**', 'pnpm-lock.yaml') }}
           restore-keys: machine-
       - run: node scripts/build.mjs --test
-      - run: pnpm exec playwright test --project chrome-machine --shard "$SHARD"
-        env:
-          SHARD: ${{ matrix.shard }}
+      - run: pnpm exec playwright test --project chrome-machine
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-e2e-machine-${{ strategy.job-index }}
+          name: test-results-e2e-machine
           path: test-results/
           retention-days: 7
 

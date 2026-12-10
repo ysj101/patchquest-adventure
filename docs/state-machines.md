@@ -11,12 +11,7 @@
 | 実行エンジンの準備 | 準備されていない・準備してある（`state`）。準備・初期化・破棄は順番に行う（`lifecycle`） | `runtimes/browser/engine.ts` | `Engine.tla` |
 | プレビュー（隔離 iframe の Host 側） | `loading`・`idle`・`rendering`・`showing`・`disposed` | `runtimes/browser/preview-host.ts` の `FrameState` | `Preview.tla` |
 | 検証インスタンス | `none`・`started`・`prepared` | `platform/evaluator/evaluator.ts` の `Instance` | `Evaluator.tla` |
-| 進捗の保存先 | `persistent`・`switching`・`memory` | `platform/progress/store.ts` の `Storage` | `Storage.tla` |
-| 描き直しの直列化 | 待っている要求・実行中の要求（`running`） | `platform/ui/serial.ts` | `SerialLatest.tla` |
-| 学習UIの画面 | `list`・`records`・`preflight`・`exercise` | `platform/ui/screen.ts` の `SCREEN_MACHINE`。`platform/ui/app.ts` は `nextScreen` でだけ画面を移る | `Navigation.tla` |
-| 小さな説明（ポップオーバー） | `closed`・`peek`・`pinned`・`pinned-over`・`dismissed` | `platform/ui/popover-model.ts` の `POPOVER_MACHINE` | `Popover.tla` |
 | 端末の画面 | `prompt`・`running`・`editing`（編集画面は、保存中かどうかを `saving` で持つ） | `apps/shell/view.ts` の `Terminal`、`apps/shell/editor-view.ts` | `Terminal.tla` |
-| 操作ガイド | `off`・`guiding`・`closed`。ステップは `done`・`current`・`skipped`・`todo`（`StepState`。起きた出来事と飛ばしたステップから導く） | `platform/ui/guide.ts` の `GuidePanel` | `Guide.tla` |
 
 ## 処理の途中の割り込みについての決まり
 

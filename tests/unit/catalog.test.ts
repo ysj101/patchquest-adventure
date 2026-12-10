@@ -1,17 +1,15 @@
-// 同梱するカタログ（配布物に入る教材）の整合。パックは対応する教材アプリの契約に合い、互いに独立していなければならず、
-// 操作ガイドの案内先は学習UIに実在しなければならない
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { catalog } from '../../catalog';
-import { GUIDE_ANCHORS } from '../../platform/contract';
+import { catalog } from '../../catalog/library';
+import { adventure, catalog as publicCatalog } from '../../catalog';
 import { compatibleApp, validateForApp } from '../../platform/orchestrator/orchestrator';
 import { mergeImplementations } from '../../runtimes/browser/registry';
 
 describe('同梱カタログ', () => {
   it.each(catalog.packs)('$manifest.id は契約の検証に合格する', (pack) => {
     const app = compatibleApp(catalog.apps, pack);
-    expect(app, '対応する版の教材アプリ').toBeDefined();
-    expect(validateForApp(pack, app!, catalog.packs.map((candidate) => candidate.manifest.id))).toEqual([]);
+    if (!app) throw new Error(`対応する教材アプリがありません: ${pack.manifest.id}`);
+    expect(validateForApp(pack, app, catalog.packs.map((candidate) => candidate.manifest.id))).toEqual([]);
   });
 
   it('課題 ID・アプリ ID は互いに重ならず（実装 ID の名前空間になる）、課題 ID は missions/ のディレクトリ名と一致する', () => {
@@ -35,9 +33,12 @@ describe('実装の登録簿', () => {
   });
 });
 
-describe('操作ガイドの案内先', () => {
-  it('どの案内先も学習UIのどこかに置かれている', () => {
-    const sources = readdirSync('platform/ui').filter((name) => name.endsWith('.ts')).map((name) => readFileSync(`platform/ui/${name}`, 'utf8')).join('\n');
-    expect(GUIDE_ANCHORS.filter((anchor) => !sources.includes(`'data-anchor': '${anchor}'`))).toEqual([]);
-  });
+it('配布カタログにはゲームから選べる教材だけを含める', () => {
+  expect(publicCatalog.packs.map(({ manifest }) => manifest.id)).toEqual(adventure.map(({ id }) => id));
+  const ids = publicCatalog.packs.map(({ manifest }) => manifest.id);
+  for (const pack of publicCatalog.packs) {
+    const app = compatibleApp(publicCatalog.apps, pack);
+    if (!app) throw new Error(`対応する教材アプリがありません: ${pack.manifest.id}`);
+    expect(validateForApp(pack, app, ids)).toEqual([]);
+  }
 });

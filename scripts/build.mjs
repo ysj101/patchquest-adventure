@@ -20,6 +20,12 @@ const libxml2 = 'node_modules/libxml2-wasm';
 const zod = 'node_modules/zod';
 const adventureAssets = 'docs/design/patchquest-ui-handoff/assets';
 const adventureFiles = [
+  'icons/terminal.svg',
+  'icons/sparkles.svg',
+  'icons/code.svg',
+  'icons/bulb.svg',
+  'icons/arrow-left.svg',
+  'characters/explorer-back.png',
   'backgrounds/cave.webp',
   'backgrounds/clear-stage.webp',
   'backgrounds/overworld.webp',
@@ -31,10 +37,6 @@ const adventureFiles = [
   'icons/map.svg',
   'icons/play.svg',
   'icons/search.svg',
-  'icons/settings.svg',
-  'icons/shield.svg',
-  'icons/trophy.svg',
-  'icons/user.svg',
   'icons/wrench.svg',
   'objects/chest-closed.svg',
   'objects/chest-open.svg',
@@ -169,7 +171,6 @@ const tasks = [
   // ページが読み込む静的スクリプト。ページは不透明なオリジンになるので、モジュールではなくクラシックスクリプトにする
   build({ ...common, entryPoints: { page: 'runtimes/browser/pages/page.ts' }, format: 'iife', outdir: `${outdir}/assets` }),
   buildSandboxDocument('runtimes/browser/preview/preview.sandbox.html', `${outdir}/assets/preview.html`),
-  cp('platform/ui/avatars', `${outdir}/assets/avatars`, { recursive: true }),
   ...adventureFiles.map((file) => cp(join(adventureAssets, file), join(outdir, 'assets/adventure', file))),
   cp('platform/index.html', `${outdir}/index.html`),
   // SQLite WASMは、それを読み込むWorkerと同じディレクトリから取得される

@@ -1,5 +1,5 @@
 // 学習UIの入口。動かせないアドレスで開かれたときは、理由と開き方を出して止める
-import { startApp } from './ui/app';
+import { startAdventure } from './ui/adventure-app';
 import { h } from './ui/dom';
 
 const root = document.getElementById('app');
@@ -7,7 +7,7 @@ if (!root) throw new Error('#app が見つかりません');
 
 // 演習の ID と構成のハッシュ（Web Crypto）、ページを返す教材アプリ（Service Worker）は、安全な接続でしか使えない
 if (window.isSecureContext) {
-  void startApp(root);
+  startAdventure(root);
 } else {
   root.append(
     h(

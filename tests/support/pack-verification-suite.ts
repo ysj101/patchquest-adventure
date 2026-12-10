@@ -1,6 +1,6 @@
 // 同梱パックの出荷前検証を Node で確かめるテストの部品。機械を起動するパックとそれ以外で、テストのファイルを分けて使う
 // （機械を起動するテストは *.machine.test.ts に置き、コミット時のフックから外す）
-import { catalog } from '../../catalog';
+import { catalog } from '../../catalog/library';
 import { usesMachine, type MissionPack } from '../../platform/contract';
 import { compatibleApp } from '../../platform/orchestrator/orchestrator';
 import { VERIFICATION_SEEDS, verifyPack, type PackCheck } from '../../platform/orchestrator/pack-verification';
