@@ -6,6 +6,7 @@ import { catalog as bundled } from '../../catalog/library';
 
 import { cspVerification } from '../../missions/csp/__tests__/verification';
 import { errorLeakVerification } from '../../missions/error-leak/__tests__/verification';
+import { ferryNoticeVerification } from '../../missions/ferry-notice/__tests__/verification';
 import { filePermissionVerification } from '../../missions/file-permission/__tests__/verification';
 import { htmlTagsVerification } from '../../missions/html-tags/__tests__/verification';
 import { leftoverBackupVerification } from '../../missions/leftover-backup/__tests__/verification';
@@ -45,6 +46,7 @@ const verifications: PackVerificationData[] = [
   redosVerification,
   openRedirectVerification,
   massAssignmentVerification,
+  ferryNoticeVerification,
   filePermissionVerification,
   sqlWhereVerification,
   htmlTagsVerification,

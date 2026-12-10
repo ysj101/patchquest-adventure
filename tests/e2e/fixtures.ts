@@ -58,9 +58,9 @@ export async function openTestPage(page: Page, name: string): Promise<void> {
 
 
 /** 冒険マップから選んだクエストの教材を起動する。 */
-export async function startQuest(page: Page, location?: string): Promise<void> {
+export async function startQuest(page: Page, location?: string, preview = false): Promise<void> {
   await page.goto('/');
-  if (location === '青紫の洞窟' || location === '森の書庫') {
+  if (preview) {
     await page.getByRole('checkbox', { name: '試遊クエストを表示' }).check();
   }
   await page.getByRole('button', { name: location ?? 'はじめる', exact: true }).click();

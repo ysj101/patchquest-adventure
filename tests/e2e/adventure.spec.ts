@@ -43,7 +43,7 @@ test('保存が止まりすぎると不合格になり、適切な修正と答�
 
 test('Linuxで控えを公開フォルダの外へ移すと宝箱が開く', MACHINE, async ({ page }) => {
   test.setTimeout(180_000);
-  await startQuest(page, '青紫の洞窟');
+  await startQuest(page, '青紫の洞窟', true);
   const terminal = gamePreview(page);
   const input = terminal.getByRole('textbox', { name: 'コマンド' });
   const output = terminal.getByRole('log', { name: '端末の出力' });

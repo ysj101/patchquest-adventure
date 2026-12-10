@@ -2,7 +2,7 @@
 
 PatchQuest Adventure は、城や洞窟から届く依頼を引き受け、メモ帳や Linux の端末を実際に操作して仕組みを直すブラウザゲームです。
 
-PC 版 Chrome で [PatchQuest Adventure を遊ぶ](https://ysj101.github.io/patchquest-adventure/) を開き、「はじめる」を押してください。「試遊クエストを表示」をオンにすると、準備中の依頼にも挑戦できます。
+PC 版 Chrome で [PatchQuest Adventure を遊ぶ](https://ysj101.github.io/patchquest-adventure/) を開き、「はじめる」を押してください。「試遊クエストを表示」をオンにすると、「渡し場の掲示札」などの準備中の依頼にも挑戦できます。
 
 [ゲーム仕様](docs/design/adventure-game/spec.md) と [素材台帳](docs/design/adventure-game/artwork.md) を公開しています。
 

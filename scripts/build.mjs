@@ -34,6 +34,7 @@ const adventureFiles = [
   'icons/check.svg',
   'icons/chevron-right.svg',
   'icons/folder.svg',
+  'icons/flag.svg',
   'icons/map.svg',
   'icons/play.svg',
   'icons/search.svg',

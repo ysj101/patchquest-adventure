@@ -1,4 +1,4 @@
-import { art, button, cave, icon, progress } from './adventure-art';
+import { art, button, icon, progress, questLandscape } from './adventure-art';
 import { availableQuests, questKey, recommend, type Journey, type Quest } from './adventure-model';
 import { h } from './dom';
 
@@ -43,7 +43,7 @@ export function world(journey: Journey, pick: (quest: Quest) => void): HTMLEleme
 
 export function briefing(quest: Quest, start: () => void, busy: boolean, status: HTMLElement): HTMLElement {
   return h('section', { class: 'game-card game-briefing', 'aria-labelledby': 'game-title', 'aria-busy': busy },
-    cave('idle'),
+    questLandscape('idle', quest.place.landscape),
     h('div', { class: 'game-briefing-copy' },
       h('h1', { id: 'game-title', tabIndex: -1 }, icon(quest.place.icon), quest.place.name),
       h('p', {}, quest.place.incident),
