@@ -96,6 +96,8 @@ button:hover { filter: brightness(1.07); }
 .archive strong { color: #ffe58c; }
 .seal-record { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .seal-sample { width: 6ch; padding: .35rem; font: inherit; }
+.sample-error { margin-top: -.3rem; color: #8a1f11; font-weight: 800; }
+.sample-error:empty { display: none; }
 @media (max-width: 600px) { .observatory-desk { max-width: 100%; } }
 
 @media (max-width: 600px) { .observatory-lit > :not(.traveller) { margin-right: 0; } }
