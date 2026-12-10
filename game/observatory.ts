@@ -12,7 +12,7 @@ export function mistObservatory(restore: () => void): HTMLElement {
   const letter = element('article', 'letter');
   const feedback = element('p', 'reaction');
   feedback.setAttribute('role', 'status');
-  const progress = element('p', 'instruction', '違う便りを仕分けてから 控えと同じ便りをリオに届けよう');
+  const progress = element('p', 'instruction', '違う便りを仕分けてから、控えと同じ便りをリオに届けよう');
   const comparison = makeComparison(progress, feedback, restore);
   const choices = letters.map((sealed) => letterChoice(sealed, letter, feedback, comparison));
   scene.append(element('h1', 'place-title', '霧の観測所'),
