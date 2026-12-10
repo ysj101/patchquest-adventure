@@ -17,9 +17,12 @@ const STEP_INDEX = { explore: 0, repair: 1, answer: 2 } as const;
 
 export class QuestPlay {
   private readonly meter = h('div', { class: 'game-play-meter' });
+  private readonly heading = h('h2', { class: 'game-step-title' });
+  private readonly instruction = h('p');
   private readonly controls = h('div', { class: 'game-controls' });
   private selected: string | null = null;
   private readonly hint = h('details', { class: 'game-hint' });
+  private hintStep: PlayStep | undefined;
   private readonly view = renderGuard();
   readonly element: HTMLElement;
 
@@ -27,7 +30,7 @@ export class QuestPlay {
     this.element = h('section', { class: 'game-play', 'aria-labelledby': 'game-title' },
       h('div', { class: 'game-play-title' }, h('h1', { id: 'game-title', tabIndex: -1 }, quest.place.name), this.meter),
       h('div', { class: 'game-card game-play-grid' }, cave('back'),
-        h('div', { class: 'game-tool' }, preview, this.controls)),
+        h('div', { class: 'game-tool' }, this.heading, this.instruction, preview, this.controls, this.hint)),
     );
   }
 
@@ -39,19 +42,30 @@ export class QuestPlay {
       const upcoming = position === index ? 'current' : 'next';
       return { name, state: position < index ? 'done' : upcoming };
     })));
-    fill(this.hint, h('summary', {}, icon('bulb'), 'ヒント'), h('p', {}, this.quest.place.hint));
+    this.heading.textContent = STEPS[index];
+    this.instruction.hidden = step === 'answer';
+    fill(this.instruction, step === 'answer' ? null : this.quest.place[step]);
+    this.updateHint(step);
     const explore = () => this.explore(snapshot, busy);
     const repair = () => this.repair(snapshot, busy);
     const answer = () => this.answer(snapshot);
     const content = { explore, repair, answer }[step]();
-    fill(this.controls, h('h2', { class: 'game-step-title' }, STEPS[index]), content, step === 'answer' ? null : this.hint);
+    fill(this.controls, content);
+  }
+
+  private updateHint(step: PlayStep): void {
+    if (step === this.hintStep) return;
+    this.hintStep = step;
+    this.hint.hidden = step === 'answer';
+    this.hint.open = false;
+    if (step === 'answer') return;
+    const [first, next] = this.quest.place.hints[step];
+    fill(this.hint, h('summary', {}, icon('bulb'), 'ヒント'), h('p', {}, first),
+      h('details', { class: 'game-more-hint' }, h('summary', {}, '具体的なやり方を見る'), h('p', {}, next)));
   }
 
   private explore(snapshot: ExerciseSnapshot, busy: boolean): HTMLElement {
-    return h('div', { class: 'game-stack' },
-      h('p', {}, this.quest.place.explore),
-      button('修正に進む', this.actions.advance, { primary: true, image: 'wrench', disabled: busy || snapshot.attempt.milestones.firstRequestAt === null }),
-    );
+    return button('修正に進む', this.actions.advance, { primary: true, image: 'wrench', disabled: busy || snapshot.attempt.milestones.firstRequestAt === null });
   }
 
   private repair(snapshot: ExerciseSnapshot, busy: boolean): HTMLElement {
@@ -63,7 +77,6 @@ export class QuestPlay {
       event.preventDefault();
       this.actions.test(this.selected);
     } } },
-    h('p', {}, this.quest.place.repair),
     snapshot.attempt.lastVerification && !snapshot.defenseCurrent ? verificationDetails(snapshot.attempt.lastVerification) : null,
     operation ? null : this.defenseOptions(snapshot, busy),
     submit);

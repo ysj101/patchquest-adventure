@@ -3,6 +3,13 @@ import { expect, gamePreview, MACHINE, startQuest, test } from './fixtures';
 test('保存が止まりすぎると不合格になり、適切な修正と答え合わせで宝箱が開く', async ({ page }) => {
   await startQuest(page);
   const memo = gamePreview(page);
+  await expect(page.locator('.game-tool')).toContainText('「＋ 新しいメモ」を押そう');
+  const hint = page.locator('.game-hint');
+  await expect(hint.getByText(/青い城の伝言/)).toBeHidden();
+  await hint.getByText('ヒント', { exact: true }).click();
+  await expect(hint.getByText(/決まりは題名にだけ/)).toBeVisible();
+  await hint.getByText('具体的なやり方を見る').click();
+  await expect(hint.getByText(/青い城の伝言/)).toBeVisible();
   const longTitle = '青い城の伝言'.repeat(8);
   await memo.getByRole('button', { name: /新しいメモ/ }).click();
   await memo.getByLabel('タイトル').fill(longTitle);
@@ -11,6 +18,9 @@ test('保存が止まりすぎると不合格になり、適切な修正と答�
   await expect(memo.getByRole('heading', { name: longTitle })).toBeVisible();
 
   await page.getByRole('button', { name: '修正に進む' }).click();
+  await expect(hint.getByText(/入力欄と保存処理/)).toBeHidden();
+  await hint.getByText('ヒント', { exact: true }).click();
+  await expect(hint.getByText(/入力欄と保存処理/)).toBeVisible();
   const testRepair = page.getByRole('button', { name: '修正して確かめる' });
   await page.getByRole('radio', { name: 'メモの保存をすべて止める' }).check();
   await testRepair.click();
