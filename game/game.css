@@ -17,7 +17,7 @@ main { padding: clamp(.5rem, 1.5vw, 1.25rem); max-width: 1500px; margin-inline: 
 .scene { position: relative; overflow: hidden; isolation: isolate; min-height: min(680px, calc(100svh - 92px)); background-color: #3579a9; border-radius: clamp(.9rem, 2vw, 1.7rem); box-shadow: 0 12px 30px #243c652f; background-size: cover; }
 .title-scene, .map-scene { background-image: url('./adventure/backgrounds/overworld.webp'); background-position: 50% 58%; }
 .title-scene { display: grid; align-items: center; padding: clamp(2rem, 6vw, 6rem); }
-.title-copy { position: relative; z-index: 1; color: white; text-shadow: 0 4px 12px #12315b; }
+.title-copy { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; color: white; text-shadow: 0 4px 12px #12315b; }
 .eyebrow { font-weight: 800; }
 .title-copy h1 { margin: .5rem 0 1rem; font-size: clamp(2.6rem, 8vw, 7rem); line-height: .96; letter-spacing: -.06em; font-weight: 950; }
 .title-copy h1 span { display: block; color: #fff3b4; }
