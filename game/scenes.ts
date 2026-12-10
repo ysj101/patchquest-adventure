@@ -34,7 +34,7 @@ export function roadMap(stop: Stop | undefined, travel: () => void): HTMLElement
     element('ol', 'trail',
       mapStop('灯橋の街', bridgeStatus(stop, atObservatory), 'town-point'),
       mapStop('霧の観測所', mapStatus(stop, pastBridge), 'mist-point')),
-    action(atObservatory ? '観測所へ戻る' : '旅に戻る', travel, 'gold map-return'));
+    action(atObservatory ? '霧の観測所へ戻る' : '灯橋の街へ戻る', travel, 'gold map-return'));
 }
 
 function bridgeStatus(stop: Stop | undefined, atObservatory: boolean): string {
