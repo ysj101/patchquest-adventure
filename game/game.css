@@ -9,10 +9,10 @@ button { min-height: 48px; border: 1px solid #abbadc; border-radius: .9rem; colo
 h1[tabindex="-1"]:focus { outline: none; }
 :focus-visible { outline: 3px solid #3970ed; outline-offset: 4px; }
 h1, p { margin: 0; }
-.banner { display: flex; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: white; background: #202e4c; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: white; background: #202e4c; }
 .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.8rem); font-weight: 900; }
 .brand img { width: 35px; height: 40px; }
-.nav-button { background: #384a6e; border-color: #66799b; min-height: 44px; }
+.nav-button { white-space: nowrap; background: #384a6e; border-color: #66799b; min-height: 44px; }
 main { padding: clamp(.5rem, 1.5vw, 1.25rem); max-width: 1500px; margin-inline: auto; }
 .scene { position: relative; overflow: hidden; isolation: isolate; min-height: min(680px, calc(100svh - 92px)); background-color: #3579a9; border-radius: clamp(.9rem, 2vw, 1.7rem); box-shadow: 0 12px 30px #243c652f; background-size: cover; }
 .title-scene, .map-scene { background-image: url('./adventure/backgrounds/overworld.webp'); background-position: 50% 58%; }
