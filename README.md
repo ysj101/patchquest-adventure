@@ -1,6 +1,6 @@
 # PatchQuest Adventure
 
-[PatchQuest](https://github.com/ysj101/patchquest) を基に、セキュリティの学習画面を冒険ゲーム風に再設計する独立リポジトリです。
+PatchQuest Adventure は、アプリのセキュリティを調べ、修正し、テストで結果を確かめるブラウザ教材です。
 
 設計資料は [UI/UX 引き継ぎパック](docs/design/patchquest-ui-handoff/README.md)、実装の分割と進行状況は [実装計画](plans/feat-adventure-ui.md) を参照してください。
 
@@ -8,7 +8,7 @@
 
 ## Adventure UI を開く
 
-PC版 Chrome で、下のローカル版を開いてください。移行元の公開版は [オリジナルの PatchQuest](https://ysj101.github.io/patchquest/) です。
+PC 版 Chrome で [PatchQuest Adventure の公開版](https://ysj101.github.io/patchquest-adventure/) を開いてください。手元のファイルから使う場合は、下のローカル版を開いてください。
 
 ## ローカル版を使う
 
