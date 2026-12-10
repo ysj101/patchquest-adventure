@@ -24,7 +24,7 @@ main { padding: clamp(.5rem, 1.5vw, 1.25rem); max-width: 1500px; margin-inline: 
 .title-line { font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .gold { background: linear-gradient(#ffe483,#ffc42d); border: 1px solid #946205; border-bottom: 4px solid #c2840d; color: #322800; box-shadow: 0 4px 10px #14244533; }
-.secondary, .signal { background: #f1f6ff; }
+.secondary, .signal { color: #172244; background: #f1f6ff; }
 button:hover { filter: brightness(1.07); }
 .traveller { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 1; width: min(34%, 380px); bottom: 0; }
 .title-traveller { right: 5%; }
@@ -40,7 +40,6 @@ button:hover { filter: brightness(1.07); }
 .reaction:empty { display: none; }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
 .signals { display: flex; flex-wrap: wrap; gap: .55rem; }
-.signal { color: #172244; }
 .signal[aria-pressed=true] { background: #c7f5d5; }
 .wiring { display: flex; flex-wrap: wrap; gap: .35rem; padding: .55rem; margin: 0; border: 1px solid #8c9cb7; border-radius: .65rem; }
 .wire { min-height: 44px; padding: .45rem; display: inline-flex; align-items: center; gap: .35rem; background: #364d75; border-radius: .45rem; }
