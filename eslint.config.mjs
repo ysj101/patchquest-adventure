@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import tseslint from 'typescript-eslint';
 
 /** 製品コード（配布物に入るコード）。テストとビルド用スクリプトは含めない */
-const PRODUCT = ['platform/**', 'runtimes/**', 'apps/**', 'missions/**', 'catalog/**'];
+const PRODUCT = ['game/**', 'platform/**', 'runtimes/**', 'apps/**', 'missions/**', 'catalog/**'];
 /** 課題パックの開発用の領域（固有のテストと検証用データ）。依存の向きは scripts/check-boundaries.mjs が確かめる */
 const MISSION_DEV = ['missions/*/__tests__/**'];
 /** テストのコード */
@@ -24,6 +24,7 @@ const TESTS = ['tests/**', ...MISSION_DEV];
  * 新しい依存を足すときは、ここを変える理由をレビューで説明する。
  */
 const LAYERS = [
+  { target: 'game', allow: [], role: 'ブラウザゲーム' },
   { target: 'platform/main.ts', allow: ['platform/ui'], role: 'エントリポイント' },
   { target: 'platform/contract', allow: [], role: '課題パックとの契約（他の層に依存しない）' },
   { target: 'platform/evaluator', allow: ['platform/contract'], role: '採点' },

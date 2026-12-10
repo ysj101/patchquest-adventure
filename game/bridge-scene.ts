@@ -9,7 +9,8 @@ export function lanternBridge(open: () => void): HTMLElement {
   result.setAttribute('role', 'status');
   const repair = element('div', 'console');
   const lever = action('レバーを引く', () => {
-    result.textContent = '二つの合図は届いた。でも、橋は上がったまま。';
+    operate();
+    result.textContent = `二つの合図は届いた。${result.textContent}`;
     direction.textContent = 'ミナ「二つとも来たのにね。橋の操作盤を見てみよう。」';
     lever.remove();
     story.remove();
@@ -17,7 +18,7 @@ export function lanternBridge(open: () => void): HTMLElement {
     repair.querySelector('button')?.focus();
   }, 'gold');
   repair.hidden = true;
-  installConsole(scene, repair, result, open);
+  const operate = installConsole(scene, repair, result, open);
   scene.append(element('h1', 'place-title', '灯橋の街'),
     image('characters/explorer-back.png', 'traveller bridge-traveller'),
     image('world/mina.png', 'traveller keeper', '灯りを持った橋守のミナ'),
@@ -25,7 +26,7 @@ export function lanternBridge(open: () => void): HTMLElement {
   return scene;
 }
 
-function installConsole(scene: HTMLElement, repair: HTMLElement, result: HTMLElement, open: () => void): void {
+function installConsole(scene: HTMLElement, repair: HTMLElement, result: HTMLElement, open: () => void): () => void {
   const signals = { power: true, keeper: true };
   let relay: Relay = 'disconnected';
   const paintBridge = () => {
@@ -42,6 +43,7 @@ function installConsole(scene: HTMLElement, repair: HTMLElement, result: HTMLEle
   }
   repair.append(element('div', 'signals', signal('電源', signals, 'power', paintBridge), signal('橋守の合図', signals, 'keeper', paintBridge)),
     wiring, action('試運転する', () => verify(relay, signals, result, open), 'gold'), hint());
+  return paintBridge;
 }
 
 function relayOption(value: Relay, label: string, update: () => void): HTMLLabelElement {

@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
+    "game/main.ts",
     "platform/main.ts",
     "runtimes/browser/worker.ts",
     "runtimes/browser/preview/preview.inline.ts",

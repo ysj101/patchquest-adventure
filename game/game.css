@@ -58,8 +58,9 @@ button:hover { filter: brightness(1.07); }
 .map-point { display: grid; justify-items: center; align-content: center; min-width: 120px; padding: .6rem; border-radius: .65rem; background: #f4f9ffed; }
 .map-point img { width: 35px; height: 44px; }
 .map-return { justify-self: end; }
-.arrival-scene { background-image: url('./adventure/backgrounds/cave.webp'); background-position: center; padding: 5rem 1rem 1rem; }
-.arrival-scene > .speech { width: fit-content; }
+.arrival-scene { background-image: url('./adventure/world/observatory.jpg'); background-position: center; padding: 5rem 1rem 1rem; }
+.observatory-lit { background-image: url('./adventure/world/observatory-lit.jpg'); background-position: 60% center; }
+.observatory-lit > :not(.traveller) { margin-right: min(22vw, 260px); }
 .storage-notice { margin: 0 auto; max-width: 1000px; padding-inline: 1rem; }
 @keyframes arrive { from { transform: translateY(.8rem); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (max-width: 600px) {
@@ -91,3 +92,5 @@ button:hover { filter: brightness(1.07); }
 .archive { color: #fff; background: #172244eb; border-radius: .6rem; padding: .4rem .7rem; }
 .archive code { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .observatory-desk { max-width: 100%; } }
+
+@media (max-width: 600px) { .observatory-lit > :not(.traveller) { margin-right: 0; } }

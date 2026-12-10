@@ -1,0 +1,8 @@
+PatchQuest Adventure の絵
+
+背景（青空と城、宝箱の間）、青いフードの冒険者、旗、宝箱、リボン
+  このリポジトリに提供された PatchQuest UI/UX デザイン素材。
+  管理元: docs/design/patchquest-ui-handoff/assets/manifest.json
+
+灯橋の街、橋の二つの状態、橋守のミナ、霧の観測所と展望灯
+  本作のために作成した画像。管理元: game/art/

@@ -1,4 +1,4 @@
-// 静的配信用の成果物を dist/ に生成する。外部CDNや実行時ダウンロードは使わない（spec §12）。
+// 通常ビルドは灯橋の旅を生成する。旧教材の検査用ビルドは --test で起動する。
 // --test を付けると、カタログをテスト専用のもの（tests/support/catalog.ts）に差し替え、
 // E2E用の検証ページ（tests/pages/）を dist/test/ に追加する。配布物には含めない。
 import { build } from 'esbuild';
@@ -15,6 +15,11 @@ import { PCRE2_DIR, PCRE2_WASM, pcre2LegalText } from './pcre2-source.mjs';
 
 const outdir = 'dist';
 const testMode = process.argv.includes('--test');
+if (!testMode) {
+  await import('./build-journey.mjs');
+  process.exit(0);
+}
+
 const sqliteWasm = 'node_modules/@sqlite.org/sqlite-wasm/dist/sqlite3.wasm';
 const libxml2 = 'node_modules/libxml2-wasm';
 const zod = 'node_modules/zod';
@@ -85,7 +90,7 @@ async function zodLegalText() {
 }
 
 const common = {
-  alias: { '@catalog': resolve(testMode ? 'tests/support/catalog.ts' : 'catalog/index.ts') },
+  alias: { '@catalog': resolve('tests/support/catalog.ts') },
   bundle: true,
   // 画面側と Worker が同じビルドかを確かめるための識別子（runtimes/browser/build.ts）。ビルドのたびに変える
   define: { PATCHQUEST_BUILD_ID: JSON.stringify(randomUUID()) },
@@ -187,20 +192,18 @@ const tasks = [
   zodLegalText().then((text) => writeFile(`${outdir}/assets/zod.LEGAL.txt`, text)),
 ];
 
-if (testMode) {
-  const pages = 'tests/pages';
-  const files = await readdir(pages);
-  await mkdir(`${outdir}/test`, { recursive: true });
-  tasks.push(
-    build({
-      ...common,
-      entryPoints: files.filter((f) => f.endsWith('.ts')).map((f) => `${pages}/${f}`),
-      outdir: `${outdir}/test`,
-    }),
-    ...files.filter((f) => f.endsWith('.html')).map((f) => cp(`${pages}/${f}`, `${outdir}/test/${f}`)),
-  );
-}
+const pages = 'tests/pages';
+const files = await readdir(pages);
+await mkdir(`${outdir}/test`, { recursive: true });
+tasks.push(
+  build({
+    ...common,
+    entryPoints: files.filter((f) => f.endsWith('.ts')).map((f) => `${pages}/${f}`),
+    outdir: `${outdir}/test`,
+  }),
+  ...files.filter((f) => f.endsWith('.html')).map((f) => cp(`${pages}/${f}`, `${outdir}/test/${f}`)),
+);
 
 await Promise.all(tasks);
 await assertNoExternalRefs(outdir);
-console.log(`ビルド完了: ${outdir}/${testMode ? '（検証ページを含む）' : ''}`);
+console.log(`ビルド完了: ${outdir}/（検証ページを含む）`);

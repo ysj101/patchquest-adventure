@@ -9,7 +9,12 @@ const header = element('header', 'banner');
 const status = element('p', 'storage-notice');
 status.setAttribute('role', 'status');
 
-let stop = readStop(localStorage);
+const journeyStorage = {
+  getItem: (key: string) => localStorage.getItem(key),
+  setItem: (key: string, value: string) => localStorage.setItem(key, value),
+};
+let stop = readStop(journeyStorage);
+let crossing: HTMLElement | undefined;
 let atTitle = true;
 
 function display(scene: HTMLElement): void {
@@ -23,13 +28,16 @@ function display(scene: HTMLElement): void {
 
 function move(next: Stop): void {
   stop = next;
-  if (!saveStop(localStorage, next)) status.textContent = 'このブラウザでは旅を保存できません。';
+  if (!saveStop(journeyStorage, next)) status.textContent = 'このブラウザでは旅を保存できません。';
   showStop();
 }
 
 function showTitle(): void {
   atTitle = true;
-  display(title(() => move('bridge'), stop ? showStop : undefined));
+  display(title(() => {
+    crossing = undefined;
+    move('bridge');
+  }, stop ? showStop : undefined));
 }
 
 function showMap(): void {
@@ -50,10 +58,11 @@ function showStop(): void {
     case 'complete':
       display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
         '文面から作った封印を比べると、内容が同じか確かめられる。',
-        action('川沿いの地図を見る', showMap, 'gold')));
+        action('川沿いの地図を見る', showMap, 'gold'), 'observatory-lit'));
       break;
     default:
-      display(lanternBridge(() => move('open')));
+      crossing ??= lanternBridge(() => move('open'));
+      display(crossing);
   }
 }
 

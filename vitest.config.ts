@@ -26,7 +26,7 @@ export default defineConfig({
     globalSetup: ['tests/support/machine-setup.ts'],
     coverage: {
       reporter: ['text-summary', 'text'],
-      include: ['platform/**/*.ts', 'runtimes/**/*.ts', 'apps/**/*.ts', 'missions/**/*.ts', 'catalog/**/*.ts'],
+      include: ['game/bridge.ts', 'game/journey.ts', 'game/seal.ts', 'platform/**/*.ts', 'runtimes/**/*.ts', 'apps/**/*.ts', 'missions/**/*.ts', 'catalog/**/*.ts'],
       // 画面・Worker・iframe・DOM に触れるコードは E2E（tests/e2e）で確かめる
       exclude: [
         // 課題パックの開発用の領域はテストそのもので、製品コードではない
