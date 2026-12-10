@@ -41,3 +41,21 @@ test('4文字を入れずに判断すると、誤りが文字欄の直下に出�
   await expect(error).toHaveCount(0);
   await expect(sample).not.toHaveAttribute('aria-invalid');
 });
+
+test('控えと違うと正しく判断した便りだけ、ボタンに仕分け済みと出る', async ({ page }) => {
+  await page.getByRole('button', { name: '琥珀の紐の便り' }).click();
+  await page.getByRole('button', { name: '封印を計算する' }).click();
+  const sample = page.getByRole('textbox', { name: '便りの封印の先頭4文字' });
+  const seal = page.locator('.archive code').last();
+  await sample.fill((await seal.textContent() ?? '').slice(0, 4));
+  await page.getByRole('button', { name: '控えと違う' }).click();
+  await page.getByRole('button', { name: '青い紐の便り' }).click();
+  await page.getByRole('button', { name: '封印を計算する' }).click();
+  await sample.fill((await seal.textContent() ?? '').slice(0, 4));
+  await page.getByRole('button', { name: '控えと違う' }).click();
+  const letterNames = page.locator('.observatory-desk > .letters button');
+  await expect(letterNames).toHaveText(['青い紐の便り（仕分け済み）', '琥珀の紐の便り', '緑の紐の便り']);
+  await page.getByRole('button', { name: '青い紐の便り（仕分け済み）' }).click();
+  await expect(page.getByRole('heading', { name: '青い紐の便り', level: 2 })).toBeVisible();
+  await expect(page.getByRole('button', { name: '封印を計算する' })).toBeVisible();
+});
