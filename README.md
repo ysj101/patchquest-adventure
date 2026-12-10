@@ -21,5 +21,3 @@ pnpm run test:dist
 
 - [ゲーム仕様](docs/design/adventure-game/spec.md)
 - [使用素材と出典](docs/design/adventure-game/artwork.md)
-
-旧教材の実行環境は、撤去作業が完了するまで既存検査のためにソースにあります。通常ビルドとZIPは灯橋の旅を配布します。

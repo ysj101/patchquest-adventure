@@ -1,4 +1,4 @@
-import { expect, test } from '../e2e/fixtures';
+import { expect, test } from './fixtures';
 
 test('配布物にゲームの素材と出典がそろい、旧教材の配布物が含まれない', async ({ request }) => {
   for (const path of [

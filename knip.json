@@ -1,17 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "game/main.ts",
-    "platform/main.ts",
-    "runtimes/browser/worker.ts",
-    "runtimes/browser/preview/preview.inline.ts",
-    "runtimes/browser/pages/service-worker.ts",
-    "runtimes/browser/pages/page.ts",
-    "tests/pages/*.ts",
-    "tests/support/catalog.ts"
+    "game/main.ts"
   ],
   "playwright": {
-    "config": ["playwright.config.ts", "playwright.dist.config.ts"]
+    "config": [
+      "playwright.dist.config.ts"
+    ]
   },
   "ignoreExportsUsedInFile": true
 }
