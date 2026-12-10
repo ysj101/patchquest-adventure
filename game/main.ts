@@ -76,7 +76,7 @@ function showStop(): void {
       break;
     case 'complete':
       display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
-        '文面から計算したハッシュを比べると 内容が同じか確かめられる',
+        '文面から計算したハッシュを比べると、内容が同じか確かめられる',
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
     default:
