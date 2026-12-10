@@ -170,7 +170,6 @@ const tasks = [
   build({ ...common, entryPoints: { page: 'runtimes/browser/pages/page.ts' }, format: 'iife', outdir: `${outdir}/assets` }),
   buildSandboxDocument('runtimes/browser/preview/preview.sandbox.html', `${outdir}/assets/preview.html`),
   cp('platform/ui/avatars', `${outdir}/assets/avatars`, { recursive: true }),
-  cp('platform/ui/brand', `${outdir}/assets/brand`, { recursive: true }),
   ...adventureFiles.map((file) => cp(join(adventureAssets, file), join(outdir, 'assets/adventure', file))),
   cp('platform/index.html', `${outdir}/index.html`),
   // SQLite WASMは、それを読み込むWorkerと同じディレクトリから取得される
