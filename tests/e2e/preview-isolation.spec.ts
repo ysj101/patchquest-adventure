@@ -1,13 +1,13 @@
 // 製品の教材アプリの枠（隔離 iframe）の中のスクリプトが、学習UI・保存領域・外部へ届かないことを確かめる（spec §14）。
 // 脆弱性を注入した教材アプリで攻撃のスクリプトが動いても、被害が枠の外へ出ないことの確認
-import { expect, startMission, test } from './fixtures';
+import { expect, startQuest, test } from './fixtures';
 
 /** 枠の中で式を実行し、起きたことを返す（threw：例外、rejected：約束が失敗、returned：値が返った） */
 type Outcome = { outcome: 'threw' | 'rejected' | 'returned'; detail: string };
 
 test('教材アプリの枠の中のスクリプトは、学習UIの DOM・保存領域・外部への通信・別の画面に届かない', async ({ page }) => {
-  await startMission(page, 'test-pack');
-  const element = page.locator('.preview-slot iframe');
+  await startQuest(page);
+  const element = page.locator('.game-preview iframe');
   await expect(element).toHaveAttribute('sandbox', 'allow-scripts');
   const frame = await (await element.elementHandle()).contentFrame();
   if (!frame) throw new Error('教材アプリの枠がありません');

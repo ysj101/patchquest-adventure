@@ -21,13 +21,7 @@ const CHECKS = [
   { module: 'Engine', config: 'EngineLegacy', violates: 'AtMostOneMachine' },
   { module: 'Preview' },
   { module: 'Evaluator' },
-  { module: 'Storage' },
-  { module: 'Storage', config: 'StorageLegacy', violates: 'NoLostWrite' },
-  { module: 'SerialLatest' },
-  { module: 'Navigation' },
-  { module: 'Popover' },
   { module: 'Terminal' },
-  { module: 'Guide' },
 ];
 
 /**

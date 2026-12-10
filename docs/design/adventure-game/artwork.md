@@ -37,7 +37,7 @@
 | `icons/search.svg` | 調べる | 18–42px 幅 | 該当の操作や到達状態を表示 |
 | `icons/settings.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/shield.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
-| `icons/sparkles.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
+| `icons/sparkles.svg` | クリアの光 | 36–100px 幅 | 現在の検証と答え合わせに合格すると表示 |
 | `icons/star-outline.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/star.svg` | 設計資料 | — | 対応する操作を初期ゲーム画面に置いていない |
 | `icons/terminal.svg` | 端末の地点 | 18–42px 幅 | 該当の操作や到達状態を表示 |

@@ -1,6 +1,6 @@
 // 検証する構成の組み立て。本物の Linux を動かすパックでは、時間の上限の倍率が付くことを確かめる
 import { describe, expect, it } from 'vitest';
-import { catalog } from '../../catalog';
+import { catalog } from '../../catalog/library';
 import { MACHINE_TIME_SCALE, timeScaleFor, usesMachine, type MissionPack } from '../../platform/contract';
 import { compatibleApp } from '../../platform/orchestrator/orchestrator';
 import { buildSubject } from '../../platform/orchestrator/subject';

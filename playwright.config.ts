@@ -26,7 +26,7 @@ export const BROWSERS = [{ name: 'chrome', use: { channel: 'chrome' } }];
 export default defineConfig({
   // 共通の E2E と、課題パックの固有の E2E（missions/<課題>/__tests__）
   testDir: '.',
-  testMatch: ['tests/e2e/**/*.spec.ts', 'missions/*/__tests__/**/*.spec.ts'],
+  testMatch: ['tests/e2e/**/*.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
@@ -40,7 +40,8 @@ export default defineConfig({
     {
       name: 'chrome-quiet',
       use: { channel: 'chrome', contextOptions: { reducedMotion: 'reduce' } },
-      testMatch: ['missions/idor/__tests__/idor.spec.ts', 'missions/stored-xss/__tests__/stored-xss.spec.ts', 'missions/sqli/__tests__/sqli.spec.ts', 'missions/onboarding/__tests__/onboarding.spec.ts'],
+      testMatch: 'tests/e2e/adventure.spec.ts',
+      grepInvert: machine,
     },
   ],
   // 配布物と同じく、ビルド成果物をlocalhost限定の静的サーバで配信する

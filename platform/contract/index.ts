@@ -10,7 +10,6 @@ export * from './hash';
 export * from './inline-code';
 export * from './sentences';
 export * from './security-status';
-export * from './attempt-progress';
 export * from './challenge';
 export * from './guards';
 export * from './hook';

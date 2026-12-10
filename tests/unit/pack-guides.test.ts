@@ -1,6 +1,6 @@
 // 調べ方・操作のしかたのカード（出していないカードも含む）に、答えが書かれていないことと、理解確認の問数。全パック共通で確かめる（答えは検証データの answerTerms で確かめる）
 import { describe, expect, it } from 'vitest';
-import { catalog as bundled } from '../../catalog';
+import { catalog as bundled } from '../../catalog/library';
 import { answerTerms, catalog } from '../support/catalog';
 import { guideAnswerProblems } from '../support/verification-data';
 import { samplePack } from '../support/sample-pack';
