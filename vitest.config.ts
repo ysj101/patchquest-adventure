@@ -33,6 +33,7 @@ export default defineConfig({
         'missions/*/__tests__/**',
         'platform/main.ts',
         'platform/ui/**',
+        'apps/ferry-desk/view.ts',
         'apps/memo/view.ts',
         'apps/memo/stamp-view.ts',
         'apps/memo/token-view.ts',

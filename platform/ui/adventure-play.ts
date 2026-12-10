@@ -1,6 +1,6 @@
 import { askedQuestions, type VerificationReport } from '../contract';
 import type { ExerciseSnapshot } from '../orchestrator/types';
-import { button, cave, icon, progress } from './adventure-art';
+import { button, icon, progress, questLandscape } from './adventure-art';
 import { canVerify, type Quest } from './adventure-model';
 import { fill, h, renderGuard } from './dom';
 
@@ -29,7 +29,7 @@ export class QuestPlay {
   constructor(private readonly quest: Quest, preview: HTMLElement, private readonly actions: PlayActions) {
     this.element = h('section', { class: 'game-play', 'aria-labelledby': 'game-title' },
       h('div', { class: 'game-play-title' }, h('h1', { id: 'game-title', tabIndex: -1 }, quest.place.name), this.meter),
-      h('div', { class: 'game-card game-play-grid' }, cave('back'),
+      h('div', { class: 'game-card game-play-grid' }, questLandscape('back', quest.place.landscape),
         h('div', { class: 'game-tool' }, this.heading, this.instruction, preview, this.controls, this.hint)),
     );
   }

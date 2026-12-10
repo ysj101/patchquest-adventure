@@ -14,8 +14,8 @@ export function button(label: string, run: () => void, options: { primary?: bool
     image ? icon(image) : null, label);
 }
 
-export function cave(pose: 'idle' | 'back'): HTMLElement {
-  return h('div', { class: 'game-cave', 'aria-hidden': true },
+export function questLandscape(pose: 'idle' | 'back', landscape: 'cave' | 'overworld'): HTMLElement {
+  return h('div', { class: 'game-cave', 'data-landscape': landscape, 'aria-hidden': true },
     art('objects/chest-closed.svg', 'game-chest'),
     art(`characters/explorer-${pose}.png`, 'game-explorer'),
   );

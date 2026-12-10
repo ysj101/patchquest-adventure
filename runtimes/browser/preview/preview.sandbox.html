@@ -81,6 +81,19 @@
       .stamp-written { padding-left: 1.2em; }
       .stack > * + * { margin-top: 12px; }
       .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .ferry-desk > h1 { font-size: 1.55rem; margin-block: 2px 8px; }
+      .ferry-desk > p { margin-block: 4px 8px; }
+      .ferry-desk .ferry-paper:not(:empty) { padding: 12px; border: 1px solid #d8c296; border-radius: 10px; background: #fff8e7; }
+      .ferry-desk .ferry-paper ul { list-style: none; margin: 0 0 8px; padding: 0; }
+      .ferry-desk fieldset { margin: 0 0 8px; border: 1px solid var(--line); border-radius: 8px; }
+      .ferry-desk label { display: flex; min-height: 44px; align-items: center; gap: 8px; cursor: pointer; }
+      .ferry-desk input[type="checkbox"] { width: 18px; height: 18px; }
+      .ferry-desk button { min-height: 44px; }
+      .ferry-desk pre { overflow: auto; }
+      @media (min-width: 560px) {
+        .ferry-desk .ferry-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+        .ferry-desk .ferry-jump { display: none; }
+      }
       /* メモ帳のログイントークン。3 つの部分を、色と下線の種類で見分けられるようにする */
       .token { display: block; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.85rem; overflow-wrap: anywhere; background: #f6f7f9; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; user-select: all; }
       .token-header { color: #a3264b; text-decoration: underline dotted; }
