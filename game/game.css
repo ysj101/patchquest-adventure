@@ -13,8 +13,9 @@ h1, p { margin: 0; }
 .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.8rem); font-weight: 900; }
 .brand img { width: 35px; height: 40px; }
 .nav-button { white-space: nowrap; background: #384a6e; border-color: #66799b; min-height: 44px; }
-main { padding: clamp(.5rem, 1.5vw, 1.25rem); max-width: 1500px; margin-inline: auto; }
-.scene { position: relative; overflow: hidden; isolation: isolate; min-height: min(680px, calc(100svh - 92px)); background-color: #3579a9; border-radius: clamp(.9rem, 2vw, 1.7rem); box-shadow: 0 12px 30px #243c652f; background-size: cover; }
+body { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); }
+.scene { position: relative; overflow: hidden; isolation: isolate; background-color: #3579a9; background-size: cover; }
 .title-scene, .map-scene { background-image: url('./adventure/backgrounds/overworld.webp'); background-position: 50% 58%; }
 .title-scene { display: grid; align-items: center; padding: clamp(2rem, 6vw, 6rem); }
 .title-copy { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; color: white; text-shadow: 0 4px 12px #12315b; }
