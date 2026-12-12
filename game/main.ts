@@ -3,7 +3,7 @@ import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
 import { mistObservatory } from './observatory';
 import { nextOverlay, type Overlay, readOverlay } from './overlay-history';
-import { reward, roadMap, title } from './scenes';
+import { introduction, reward, roadMap, title } from './scenes';
 
 const main = element('main', '');
 const header = element('header', 'banner');
@@ -16,6 +16,8 @@ const journeyStorage = {
 };
 let stop = readStop(journeyStorage);
 let crossing: HTMLElement | undefined;
+let observatory: HTMLElement | undefined;
+let arriving = false;
 let atTitle = true;
 
 function display(scene: HTMLElement): void {
@@ -28,6 +30,7 @@ function display(scene: HTMLElement): void {
 }
 
 function move(next: Stop): void {
+  observatory = undefined;
   stop = next;
   if (!saveStop(journeyStorage, next)) status.textContent = 'このブラウザでは旅を保存できません。';
   returnToJourney();
@@ -54,6 +57,7 @@ function showView(overlay: Overlay | undefined): void {
 function showTitle(): void {
   atTitle = true;
   display(title(() => {
+    arriving = true;
     crossing = undefined;
     move('bridge');
   }, stop ? returnToJourney : undefined));
@@ -64,6 +68,11 @@ function showMap(): void {
 }
 
 function showStop(): void {
+  if (arriving) {
+    arriving = false;
+    display(introduction(showStop));
+    return;
+  }
   atTitle = false;
   switch (stop) {
     case 'open':
@@ -72,11 +81,12 @@ function showStop(): void {
         action('川の向こうへ渡る', () => move('observatory'), 'gold')));
       break;
     case 'observatory':
-      display(mistObservatory(() => move('complete')));
+      observatory ??= mistObservatory(() => move('complete'));
+      display(observatory);
       break;
     case 'complete':
-      display(reward('展望灯がともった！', 'リオ「ありがとう。川を行く船が、灯りを目印にできるよ！」',
-        '文面から計算したハッシュを比べると、内容が同じか確かめられる',
+      display(reward('展望灯がともった！', 'リオ「灯りを目印に船が動き出したよ！」',
+        '署名で送り手と本文を確かめ、当番・宛先・台帳で古い便や誤配、再送を防ぐ',
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
     default:
