@@ -64,24 +64,7 @@ button:hover { filter: brightness(1.07); }
 .observatory-lit > :not(.traveller) { margin-right: min(22vw, 260px); }
 .storage-notice { margin: 0 auto; max-width: 1000px; padding-inline: 1rem; }
 @keyframes arrive { from { transform: translateY(.8rem); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (max-width: 600px) {
-  .title-scene { align-items: start; padding: 1.3rem; }
-  .title-traveller { width: 52%; }
-  .bridge-scene { align-content: end; padding-top: 9rem; }
-  .bridge-traveller { width: 35%; top: 2.8rem; }
-  .keeper { width: 72px; right: 40%; top: 4rem; }
-  .field-notes { max-width: 100%; }
-  .reward-scene { align-content: start; }
-  .reward-traveller { width: 55%; }
-}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-@media (min-width: 601px) and (max-height: 550px) {
-  .bridge-scene { padding-top: 3.7rem; }
-  .field-notes { gap: .4rem; }
-  .console { gap: .4rem; padding: .6rem; }
-  .reward-scene { gap: .4rem; }
-}
 
 .observatory-desk { display: grid; position: relative; z-index: 2; gap: .6rem; max-width: min(40rem, 74%); }
 .observatory-traveller { right: 1%; }
@@ -90,7 +73,50 @@ button:hover { filter: brightness(1.07); }
 .receiver-log .receiver-row { padding: .4rem; border-radius: .75rem; background: #202e4c; color: white; }
 .receiver-row select { font: inherit; min-height: 44px; max-width: 100%; border-radius: .5rem; }
 .receiver-row button { padding: .4rem .6rem; }
-@media (max-width: 600px) { .observatory-desk { max-width: 100%; } }
 
-@media (max-width: 600px) { .observatory-lit > :not(.traveller) { margin-right: 0; } }
 .receiver-row button[aria-pressed=true] { background: #ffe483; }
+
+@media (max-width: 600px), (max-height: 550px) {
+  body { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
+  main { grid-template-rows: minmax(0, 1fr); }
+  .scene { overflow: auto; overflow-wrap: anywhere; grid-template-columns: minmax(0, 1fr); }
+  .banner { padding: .25rem .5rem; min-height: 48px; }
+  .nav-button { padding: .25rem .45rem; }
+  .title-scene, .reward-scene { padding: .8rem; align-content: space-between; gap: .6rem; }
+  .title-copy h1 { font-size: min(4rem, 13vw); }
+  .title-traveller, .reward-traveller { position: static; order: 1; justify-self: end; width: min(48%, 28dvh); }
+  .observatory-lit > :not(.traveller) { margin-right: 0; }
+  .ribbon { padding: .65em; }
+  .open-chest { margin-bottom: .25rem; }
+  .trail { gap: .6rem; }
+  .bridge-scene, .arrival-scene {
+    display: grid; grid-template-rows: 42% auto minmax(0, 1fr); padding: 0;
+    align-items: stretch; background: #283d61;
+  }
+  .bridge-scene::before, .arrival-scene::before {
+    content: ''; position: static; grid-area: 1 / 1; opacity: 1;
+    background: url('./adventure/world/bridge-up.jpg') center bottom / cover;
+  }
+  .bridge-down::before { background-image: url('./adventure/world/bridge-down.jpg'); }
+  .arrival-scene::before { background-image: url('./adventure/world/observatory.jpg'); }
+  .place-title { position: static; grid-area: 2 / 1; border-radius: 0; font-size: 1.15rem; }
+  .bridge-traveller, .keeper, .observatory-traveller {
+    grid-area: 1 / 1; position: static; align-self: end; justify-self: end; width: 34%; height: 65%; object-fit: contain; object-position: bottom;
+  }
+  .keeper { justify-self: start; margin-left: 4%; width: 18%; height: 52%; }
+  .field-notes, .observatory-desk { max-width: 100%; min-width: 0; align-content: start; gap: .45rem; }
+  .bridge-scene .field-notes, .observatory-desk { grid-area: 3 / 1; overflow: auto; padding: .65rem; }
+  .console, .receiver-log, .observatory-desk { grid-template-columns: minmax(0, 1fr); }
+  .console { padding: .55rem; gap: .45rem; }
+}
+
+@media (min-width: 601px) and (max-height: 550px) {
+  .bridge-scene, .arrival-scene { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .bridge-scene::before, .arrival-scene::before, .bridge-traveller, .keeper, .observatory-traveller { grid-area: 1 / 1 / -1 / 2; }
+  .place-title { grid-area: 1 / 2; }
+  .bridge-scene .field-notes, .observatory-desk { grid-area: 2 / 2; }
+  .title-scene, .reward-scene { padding-right: 26%; align-content: safe center; }
+  .title-copy h1 { font-size: 2.4rem; }
+  .title-traveller, .reward-traveller { position: absolute; left: auto; right: 0; width: 24%; }
+  .open-chest { width: 4rem; }
+}
