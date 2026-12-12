@@ -47,6 +47,7 @@ test('電話の幅で文字を200%にしても、上の帯がはみ出さず、�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: '冒険をはじめる' }).click();
+  await page.getByRole('button', { name: '灯橋へ向かう' }).click();
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
   const layout = await page.evaluate(() => ({
     pageScrollsSideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,

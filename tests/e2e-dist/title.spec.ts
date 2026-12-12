@@ -23,6 +23,17 @@ test('記録があるタイトルでは、最初からやり直すを押して�
 test('記録を消すと選んだときだけ、最初の場面から旅をはじめる', async ({ page }) => {
   await page.getByRole('button', { name: '最初からやり直す' }).click();
   await page.getByRole('button', { name: 'これまでの旅を消して最初からはじめる' }).click();
+  await page.getByRole('button', { name: '灯橋へ向かう' }).click();
   await expect(page.getByRole('heading', { name: '灯橋の街' })).toBeVisible();
   expect(await savedStop(page)).toBe('bridge');
+});
+
+test('導入中は操作盤を見せず、再開すると灯橋に着く', async ({ page }) => {
+  await page.getByText('最初からやり直す').click();
+  await page.getByText('これまでの旅を消して最初からはじめる').click();
+  await expect(page.getByText(/荷車が渡れず/)).toBeVisible();
+  await expect(page.getByText('橋を動かしてみる')).toHaveCount(0);
+  await page.reload();
+  await page.getByText('つづきから').click();
+  await expect(page.getByText('橋を動かしてみる')).toBeVisible();
 });

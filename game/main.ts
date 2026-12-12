@@ -3,7 +3,7 @@ import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
 import { mistObservatory } from './observatory';
 import { nextOverlay, type Overlay, readOverlay } from './overlay-history';
-import { reward, roadMap, title } from './scenes';
+import { introduction, reward, roadMap, title } from './scenes';
 
 const main = element('main', '');
 const header = element('header', 'banner');
@@ -16,6 +16,7 @@ const journeyStorage = {
 };
 let stop = readStop(journeyStorage);
 let crossing: HTMLElement | undefined;
+let arriving = false;
 let atTitle = true;
 
 function display(scene: HTMLElement): void {
@@ -54,6 +55,7 @@ function showView(overlay: Overlay | undefined): void {
 function showTitle(): void {
   atTitle = true;
   display(title(() => {
+    arriving = true;
     crossing = undefined;
     move('bridge');
   }, stop ? returnToJourney : undefined));
@@ -64,6 +66,11 @@ function showMap(): void {
 }
 
 function showStop(): void {
+  if (arriving) {
+    arriving = false;
+    display(introduction(showStop));
+    return;
+  }
   atTitle = false;
   switch (stop) {
     case 'open':
