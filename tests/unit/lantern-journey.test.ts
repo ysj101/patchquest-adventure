@@ -5,12 +5,13 @@ import { readStop, saveStop } from '../../game/journey';
 it('両方の合図を受ける橋は、四通りのうち両方が入った時だけ下りる', () => {
   for (const power of [false, true]) {
     for (const keeper of [false, true]) {
-      expect(bridgeDown('both', { power, keeper })).toBe(power && keeper);
+      expect(bridgeDown(new Set(['power', 'keeper']), { power, keeper })).toBe(power && keeper);
     }
   }
-  expect(inspectBridge('both')).toBeUndefined();
-  expect(inspectBridge('either')).toEqual({ power: true, keeper: false });
-  expect(inspectBridge('disconnected')).toEqual({ power: true, keeper: true });
+  expect(inspectBridge(new Set(['power', 'keeper']))).toBeUndefined();
+  expect(inspectBridge(new Set(['power']))).toEqual({ power: true, keeper: false });
+  expect(inspectBridge(new Set(['keeper']))).toEqual({ power: false, keeper: true });
+  expect(inspectBridge(new Set())).toEqual({ power: true, keeper: true });
 });
 
 it('保存した到達地点だけを読み、未知の記録や保存エラーを扱う', () => {

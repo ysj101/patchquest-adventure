@@ -1,16 +1,12 @@
-export type Relay = 'disconnected' | 'either' | 'both';
-
 export interface Signals {
   power: boolean;
   keeper: boolean;
 }
 
-export function bridgeDown(relay: Relay, { power, keeper }: Signals): boolean {
-  switch (relay) {
-    case 'disconnected': return false;
-    case 'either': return power || keeper;
-    case 'both': return power && keeper;
-  }
+export type Relay = ReadonlySet<keyof Signals>;
+
+export function bridgeDown(relay: Relay, signals: Signals): boolean {
+  return relay.size > 0 && [...relay].every((key) => signals[key]);
 }
 
 const trials = [
