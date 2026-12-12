@@ -29,3 +29,59 @@ for (const viewport of [{ width: 1920, height: 1080 }, { width: 1440, height: 90
     await checkScene(page);
   });
 }
+
+async function checkPhone(page: Page): Promise<void> {
+  await checkScene(page);
+  const problems = await page.locator('.scene').evaluate(async (scene) => {
+    await Promise.all([...scene.querySelectorAll('img')].map((image) => image.decode()));
+    const errors: string[] = [];
+    if (document.documentElement.scrollHeight > innerHeight) errors.push('ページが縦に動く');
+    for (const node of [scene, ...scene.querySelectorAll('*')]) {
+      if (node.clientWidth && node.scrollWidth > node.clientWidth + 1) errors.push(node.getAttribute('class') || node.tagName);
+    }
+    const boxes = [...scene.children].map((node) => node.getBoundingClientRect());
+    boxes.forEach((box, index) => {
+      for (const other of boxes.slice(index + 1)) {
+        if (box.left < other.right && other.left < box.right && box.top < other.bottom && other.top < box.bottom) {
+          errors.push(`場面の要素が重なる ${index}`);
+        }
+      }
+    });
+    const heading = scene.querySelector('.place-title')?.getBoundingClientRect();
+    if (heading) {
+      for (const actor of scene.querySelectorAll('.traveller')) {
+        const ground = innerWidth > innerHeight ? innerHeight : heading.top;
+        if (Math.abs(actor.getBoundingClientRect().bottom - ground) > 1) errors.push('人物が地面から離れる');
+      }
+    }
+    return errors;
+  });
+  expect(problems).toEqual([]);
+}
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+  for (const size of ['100%', '200%']) {
+    test(`携帯の幅${viewport.width}で文字${size}でも絵と案内が重ならず横に動かない`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      const check = async () => {
+        await page.evaluate((value) => { document.documentElement.style.fontSize = value; }, size);
+        await checkPhone(page);
+      };
+      await check();
+      for (const name of ['冒険をはじめる', '灯橋へ向かう', '橋を動かしてみる']) {
+        await page.getByRole('button', { name }).click();
+        await check();
+      }
+      for (const stop of ['open', 'observatory', 'complete']) {
+        await page.evaluate((value) => { localStorage.setItem('patchquest-lantern-journey', value); }, stop);
+        await page.reload();
+        await page.getByText('つづきから').click();
+        if (stop === 'observatory') await page.getByText('試運転する').click();
+        await check();
+      }
+      await page.getByText('地図を見る').click();
+      await check();
+    });
+  }
+}
