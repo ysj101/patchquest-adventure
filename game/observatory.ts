@@ -1,132 +1,101 @@
 import { action, element, image } from './dom';
-import { archiveSeal, letterSeal, matchesSealStart, sealSampleLength } from './seal';
+import { generateIncident, type Incident } from './incident';
+import { materials, type Rule, simulate } from './receiver';
 
-const letters = [
-  { name: '青い紐の便り', message: '霧が明けたら、川沿いの展望灯を消してください。' },
-  { name: '琥珀の紐の便り', message: '霧が明けたら、川沿いの展望灯をともしてください。' },
-  { name: '緑の紐の便り', message: '霧が晴れたら、川沿いの展望灯をともしてください。' },
-];
+type RecordEntry = ReturnType<typeof simulate>['records'][number];
+
+function selector<Value extends string>(name: string, values: readonly Value[]) {
+  const select = element('select', '', ...values.map((value) => element('option', '', value)));
+  select.setAttribute('aria-label', name);
+  return {
+    select,
+    read(): Value {
+      const value = values[select.selectedIndex];
+      if (!value) throw new Error(`${name}が選ばれていません`);
+      return value;
+    },
+  };
+}
+
+function assembly(rules: Rule[]) {
+  const left = selector('左の材料', materials);
+  const comparison = selector('比較', ['一致', '不一致'] as const);
+  const right = selector('右の材料', materials);
+  const list = element('div', 'receiver-row');
+  function refresh(): void {
+    list.replaceChildren(...rules.map((rule, index) => action(`${rule.join(' ')} を外す`, () => {
+      rules.splice(index, 1);
+      refresh();
+    })));
+  }
+  const add = action('条件を追加', () => {
+    rules.push([left.read(), comparison.read(), right.read()]);
+    refresh();
+  });
+  return element('div', 'console', '受信台 すべての条件が合うと受け取り、番号を台帳に記す',
+    element('div', 'receiver-row', left.select, comparison.select, right.select, add), list);
+}
+
+function describe({ order, evidence, before, blocked }: RecordEntry) {
+  const answer = (valid: boolean) => valid ? 'はい' : 'いいえ';
+  return element('div', 'speech',
+    element('p', '', `第${order.number}号 ${order.command} 宛先：${order.destination} 発行当番：${order.issued}`),
+    element('p', '', `現在地：${evidence.現在地} 今の当番：${evidence.今の当番} 受信前の台帳：${before.join('、') || '空'}`),
+    element('p', '', `署名は局の鍵で有効：${answer(order.trusted)} 添付鍵で有効：${answer(order.attached)}`),
+    element('strong', '', blocked ? `拒否 満たさない条件：${blocked.join(' ')}` : '受理して台帳に記録'));
+}
+
+function report(records: RecordEntry[], failure: RecordEntry) {
+  const detail = element('div', '', describe(failure));
+  const choices = records.map((record, index) => action(`${index + 1}便`, () => {
+    detail.replaceChildren(describe(record));
+    choices.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+  }));
+  choices.forEach((button, position) => button.setAttribute('aria-pressed', String(records[position] === failure)));
+  const problem = failure.order.incident ?? '必要な合図が届かず船が待っている！';
+  return element('section', 'receiver-log',
+    element('p', 'reaction', `${records.indexOf(failure) + 1}便目 ${problem}`),
+    element('div', 'receiver-row', '前回の受信記録', ...choices), detail);
+}
+
+function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
+  const rules: Rule[] = [];
+  const results = element('div', '');
+  results.setAttribute('role', 'status');
+  const board = assembly(rules);
+  board.hidden = true;
+  const trial = action('試運転する', () => {
+    const { records, failure } = simulate(incident, rules);
+    if (!failure) {
+      restore();
+      return;
+    }
+    board.hidden = false;
+    results.replaceChildren(report(records, failure));
+    results.scrollIntoView({ block: 'nearest' });
+  }, 'gold');
+  desk.append(element('p', 'speech', '本編 リオ「展望灯が乱れて船が止まった！', element('br', ''),
+    '必要な点灯指令だけを一度ずつ届けて」'), results, board, trial);
+}
 
 export function mistObservatory(restore: () => void): HTMLElement {
-  const scene = element('section', 'scene arrival-scene');
-  const letter = element('article', 'letter');
-  const feedback = element('p', 'reaction');
-  feedback.setAttribute('role', 'status');
-  const progress = element('p', 'instruction', '違う便りを仕分けてから、控えと同じ便りをリオに届けよう');
-  const comparison = makeComparison(progress, feedback, restore);
-  const choices = letters.map((sealed) => letterChoice(sealed, letter, feedback, comparison));
-  scene.append(element('h1', 'place-title', '霧の観測所'),
-    image('characters/explorer-back.png', 'traveller observatory-traveller'),
-    element('div', 'observatory-desk',
-      element('p', 'speech', '観測員のリオ「展望灯をともしたいけど便りが混ざっちゃった」'),
-      element('p', 'instruction', '便りを開いて文面から作る目印「封印（ハッシュ）」を計算しよう'),
-      progress, element('div', 'letters', ...choices), letter, feedback));
-  return scene;
-}
-
-function letterChoice({ name, message }: typeof letters[number], letter: HTMLElement, feedback: HTMLElement, comparison: Comparison): HTMLButtonElement {
-  const markSorted = () => { choice.textContent = `${name}（仕分け済み）`; };
-  const choice = action(name, () => {
-    feedback.textContent = '';
-    showLetter(letter, name, message, feedback, (calculated, playerFoundMatch, controls) => {
-      comparison(calculated, playerFoundMatch, controls, markSorted);
-    });
-  });
-  return choice;
-}
-
-function makeComparison(progress: HTMLElement, feedback: HTMLElement, restore: () => void) {
-  let sorted = false;
-  return (calculated: string, playerFoundMatch: boolean, controls: HTMLElement, markSorted: () => void) => {
-    const matches = calculated === archiveSeal;
-    if (matches !== playerFoundMatch) {
-      feedback.textContent = '判断が封印の並びと合わないので左からもう一度見比べよう';
-    } else if (!matches) {
-      sorted = true;
-      markSorted();
-      progress.textContent = '次は控えと同じ便りをリオに届けよう';
-      feedback.textContent = '封印が控えと違う便りを仕分けたよ';
-    } else if (!sorted) {
-      feedback.textContent = '控えと同じ封印だね！ 違う封印の便りも仕分けてから届けよう';
-    } else {
-      feedback.textContent = '封印が最後まで同じだね';
-      const deliver = action('リオに届ける', restore, 'gold');
-      controls.replaceChildren(deliver);
-      deliver.focus();
+  const desk = element('div', 'observatory-desk');
+  const scene = element('section', 'scene arrival-scene',
+    element('h1', 'place-title', '霧の観測所'),
+    image('characters/explorer-back.png', 'traveller observatory-traveller'), desk);
+  async function prepare(): Promise<void> {
+    desk.replaceChildren(element('p', 'speech', '指令を受信中…'));
+    try {
+      const [shift, first] = crypto.getRandomValues(new Uint16Array(2));
+      if (shift === undefined || first === undefined) throw new Error('当番と番号を作れません');
+      const incident = await generateIncident(shift + 1, first + 1);
+      desk.replaceChildren();
+      install(desk, incident, restore);
+    } catch {
+      desk.replaceChildren(element('p', 'speech', '署名を準備できませんでした。', element('br', ''),
+        '安全な接続で開いてください。'), action('受信し直す', () => { void prepare(); }));
     }
-  };
-}
-
-type Comparison = ReturnType<typeof makeComparison>;
-type Compare = (calculated: string, playerFoundMatch: boolean, controls: HTMLElement) => void;
-
-function showLetter(letter: HTMLElement, name: string, message: string, feedback: HTMLElement, compare: Compare): void {
-  const calculate = action('封印を計算する', () => {
-    void printSeals(calculate, letter, message, feedback, compare);
-  }, 'gold');
-  letter.replaceChildren(element('h2', '', name), element('p', '', message), calculate);
-  calculate.focus();
-}
-
-async function printSeals(calculate: HTMLButtonElement, letter: HTMLElement, message: string, feedback: HTMLElement, compare: Compare): Promise<void> {
-  if (calculate.disabled) return;
-  calculate.disabled = true;
-  try {
-    const calculated = await letterSeal(message);
-    if (calculate.parentElement !== letter) return;
-    showComparison(calculate, calculated, feedback, compare);
-  } catch {
-    if (calculate.parentElement !== letter) return;
-    feedback.textContent = '封印を計算できないので HTTPS または localhost で開いて試そう';
-    calculate.disabled = false;
   }
-}
-
-function showComparison(calculate: HTMLButtonElement, calculated: string, feedback: HTMLElement, compare: Compare): void {
-  const error = element('p', 'sample-error');
-  error.id = 'seal-sample-error';
-  const sample = sealSampleInput(error);
-  const controls = element('div', 'letters');
-  const record = (matches: boolean) => {
-    if (matchesSealStart(sample.value, calculated)) {
-      markSample(sample, error, '');
-      compare(calculated, matches, controls);
-    } else {
-      markSample(sample, error, '便りの封印の太字を見て先頭の4文字を入れよう');
-      feedback.textContent = '';
-      sample.focus();
-    }
-  };
-  controls.append(action('控えと違う', () => { record(false); }), action('控えと同じ', () => { record(true); }));
-  calculate.replaceWith(sealPair(calculated), element('p', '', '二つの封印を左から見比べて同じか確かめよう'),
-    element('label', 'seal-record', '便りの封印の先頭4文字', sample), error, controls);
-  sample.focus();
-}
-
-function sealSampleInput(error: HTMLElement): HTMLInputElement {
-  const sample = element('input', 'seal-sample');
-  sample.type = 'text';
-  sample.maxLength = sealSampleLength;
-  sample.spellcheck = false;
-  sample.autocapitalize = 'off';
-  sample.autocomplete = 'off';
-  sample.setAttribute('aria-describedby', error.id);
-  return sample;
-}
-
-function markSample(sample: HTMLInputElement, error: HTMLElement, message: string): void {
-  error.textContent = message;
-  if (message) sample.setAttribute('aria-invalid', 'true');
-  else sample.removeAttribute('aria-invalid');
-}
-
-function sealPair(calculated: string): HTMLElement {
-  return element('dl', 'archive',
-    element('dt', '', '控えの封印'), printSeal(archiveSeal),
-    element('dt', '', '便りの封印'), printSeal(calculated));
-}
-
-function printSeal(seal: string): HTMLElement {
-  return element('dd', '', element('code', '',
-    element('strong', '', seal.slice(0, sealSampleLength)), seal.slice(sealSampleLength)));
+  void prepare();
+  return scene;
 }

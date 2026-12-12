@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-test('灯橋で二つの合図を確かめ、霧の観測所に正しい便りを届ける', async ({ page }) => {
+test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け取る', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
@@ -30,45 +30,15 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await page.getByRole('button', { name: '灯橋の街へ戻る' }).click();
   await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '川の向こうへ渡る' }).click();
-  const choose = (name: string) => page.getByRole('button', { name: `${name}紐の便り` }).click();
-  const calculate = page.getByRole('button', { name: '封印を計算する' });
-  const matching = page.getByRole('button', { name: '控えと同じ' });
-  const different = page.getByRole('button', { name: '控えと違う' });
-  const deliver = page.getByRole('button', { name: 'リオに届ける' });
-  await choose('青い');
-  await choose('緑の');
-  await choose('琥珀の');
-  await expect(matching).toHaveCount(0);
-  await expect(deliver).toHaveCount(0);
-  await calculate.click();
-  const seals = page.locator('.archive code');
-  const sample = page.getByRole('textbox', { name: '便りの封印の先頭4文字' });
-  const readSample = async () => { await sample.fill((await seals.last().textContent() ?? '').slice(0, 4)); };
-  const archive = await seals.first().textContent();
-  expect(archive).toMatch(/^[0-9a-f]{64}$/);
-  await expect(seals.last()).toHaveText(archive ?? '');
-  await expect(deliver).toHaveCount(0);
-  await matching.click();
-  await expect(sample).toHaveAccessibleDescription('便りの封印の太字を見て先頭の4文字を入れよう');
-  await expect(deliver).toHaveCount(0);
-  await readSample();
-  await matching.click();
-  await expect(status).toContainText('違う封印の便りも仕分けて');
-  await choose('緑の');
-  await calculate.click();
-  await expect(seals).toHaveCount(2);
-  await expect(seals.last()).not.toHaveText(archive ?? '');
-  await readSample();
-  await matching.click();
-  await expect(status).toContainText('判断が封印の並びと合わない');
-  await different.click();
-  await expect(status).toContainText('控えと違う便りを仕分けた');
-  await expect(deliver).toHaveCount(0);
-  await choose('琥珀の');
-  await calculate.click();
-  await readSample();
-  await matching.click();
-  await deliver.click();
+  await trial.click();
+  await expect(page.getByText(/管理局に記録のない/)).toBeVisible();
+  for (const [left, right] of [['局の鍵で有効', 'はい'], ['発行当番', '今の当番'],
+    ['宛先', '現在地'], ['番号が台帳にある', 'いいえ']] as const) {
+    await page.getByLabel('左の材料').selectOption({ label: left });
+    await page.getByLabel('右の材料').selectOption({ label: right });
+    await page.getByRole('button', { name: '条件を追加' }).click();
+    await trial.click();
+  }
   await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
   await page.getByRole('button', { name: '地図を見る' }).click();
   await expect(page.getByText('復旧済み・現在地')).toBeVisible();
