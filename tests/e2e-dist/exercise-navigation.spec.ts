@@ -7,6 +7,7 @@ test('灯橋で二つの合図を確かめ、霧の観測所に正しい便り�
   await expect(page.getByRole('heading', { name: 'PatchQuest Adventure' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'つづきから' })).toHaveCount(0);
   await page.getByRole('button', { name: '冒険をはじめる' }).click();
+  await page.getByRole('button', { name: '灯橋へ向かう' }).click();
   await expect(page.getByText('ゴール　橋を下ろして向こう岸へ渡る')).toBeVisible();
   await page.getByRole('button', { name: '橋を動かしてみる' }).click();
   const status = page.locator('.reaction');

@@ -5,6 +5,7 @@ const atBridge = (page: import('@playwright/test').Page) => expect(page.getByRol
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '冒険をはじめる' }).click();
+  await page.getByRole('button', { name: '灯橋へ向かう' }).click();
   await atBridge(page);
 });
 
