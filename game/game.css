@@ -43,9 +43,6 @@ button:hover { filter: brightness(1.07); }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
 .signals { display: flex; flex-wrap: wrap; gap: .55rem; }
 .signal[aria-pressed=true] { background: #c7f5d5; }
-.wiring { display: flex; flex-wrap: wrap; gap: .35rem; padding: .55rem; margin: 0; border: 1px solid #8c9cb7; border-radius: .65rem; }
-.wire { min-height: 44px; padding: .45rem; display: inline-flex; align-items: center; gap: .35rem; background: #364d75; border-radius: .45rem; }
-.wire:has(input:checked) { background: #eebf51; color: #251900; }
 .hint summary { min-height: 32px; }
 .reward-scene { display: grid; gap: .6rem; justify-items: center; align-content: center; padding: 1rem; text-align: center; background-image: url('./adventure/backgrounds/clear-stage.webp'); background-position: center 65%; }
 .reward-scene > :not(.traveller) { position: relative; z-index: 2; }
