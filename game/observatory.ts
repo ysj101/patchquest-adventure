@@ -1,20 +1,18 @@
+import { objective, requestScene } from './dialogue';
+import { prop, trialButton } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
-import { type BoatOutcome, boatOutcome, orderCard, verdict } from './order-card';
+import { letterCard, pictures } from './letter';
+import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
 
-const icons: Record<Material, string> = {
-  局のはんこと合う: 'icons/key.svg', 添えた見本と合う: 'icons/file.svg', ノートにある: 'icons/book.svg',
-  はい: 'icons/check.svg', いいえ: 'icons/close.svg', 出した夜: 'icons/clock.svg', 今夜: 'icons/clock.svg',
-  宛先: 'icons/map.svg', ここ: 'objects/flag.svg',
-};
 const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
 const comparisonNames: Record<Comparison, string> = { '＝': '同じ', '≠': 'ちがう' };
 type Side = 'left' | 'right';
 
 function tag(material: Material): HTMLElement {
-  return element('span', 'material', image(icons[material]), material);
+  return element('span', 'material', prop(pictures[material]), material);
 }
 
 function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTMLButtonElement {
@@ -74,14 +72,6 @@ function assembly(rules: Rule[]): HTMLElement {
     element('p', '', '条件が全部合う便だけ受け取る'), list, add);
 }
 
-function letterCard(record: ReceiptRecord, position: number): HTMLElement {
-  const lines = orderCard(record).map(({ material, value }) =>
-    element('div', 'card-line', element('dt', '', tag(material)), element('dd', '', value)));
-  return element('article', 'letter',
-    element('h3', '', `${position}便 ${record.order.number}番 ${record.order.command}`),
-    element('dl', 'card-lines', ...lines), element('p', 'verdict', verdict(record)));
-}
-
 function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
   const card = element('div', '');
   const boats = records.map((record, index) => {
@@ -109,19 +99,22 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const results = element('div', '');
   results.setAttribute('role', 'status');
   const board = assembly(rules);
-  board.hidden = true;
-  const trial = action('試運転する', () => {
+  const trial = trialButton(() => {
     const { records, failure } = simulate(incident, rules);
     if (!failure) {
       restore();
       return;
     }
-    board.hidden = false;
+    if (!board.parentElement) trial.before(board);
     results.replaceChildren(report(records, failure));
     results.scrollIntoView({ block: 'nearest' });
-  }, 'gold');
-  desk.append(element('p', 'speech', element('span', 'chapter', '本編'), 'リオ「展望灯が乱れて、船が止まっちゃった！', element('br', ''),
-    '正しい合図だけを、1回ずつ届けて」'), results, board, trial);
+  });
+  const signal = element('p', 'lantern', prop('lantern-off'), '展望灯は消えている');
+  const controls = element('div', 'station', signal, results, trial);
+  desk.append(objective('船を安全に通そう'), requestScene('rio', [
+    ['worried', '灯りが乱れて、船が止まってしまった！'],
+    ['neutral', '正しい合図だけを、一度ずつ届けてほしいんだ。'],
+  ], '受信台へ', controls));
 }
 
 export function realNames(): HTMLElement {
@@ -136,7 +129,9 @@ export function mistObservatory(restore: () => void): HTMLElement {
     element('h1', 'place-title', '霧の観測所'),
     image('characters/explorer-back.png', 'traveller observatory-traveller'), desk);
   async function prepare(): Promise<void> {
-    desk.replaceChildren(element('p', 'speech', '指令を受信中…'));
+    const notice = element('p', 'notice', '指令を受信中…');
+    notice.setAttribute('role', 'status');
+    desk.replaceChildren(notice);
     try {
       const [shift, first] = crypto.getRandomValues(new Uint16Array(2));
       if (shift === undefined || first === undefined) throw new Error('当番と番号を作れません');
@@ -144,8 +139,8 @@ export function mistObservatory(restore: () => void): HTMLElement {
       desk.replaceChildren();
       install(desk, incident, restore);
     } catch {
-      desk.replaceChildren(element('p', 'speech', '署名を準備できませんでした。', element('br', ''),
-        '安全な接続で開いてください。'), action('受信し直す', () => { void prepare(); }));
+      notice.replaceChildren('署名を準備できませんでした。', element('br', ''), '安全な接続で開いてください。');
+      desk.append(action('受信し直す', () => { void prepare(); }));
     }
   }
   void prepare();
