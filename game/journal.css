@@ -1,0 +1,21 @@
+.book-tab {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--pq-wood); color: var(--pq-ivory);
+  padding: 4px 12px; border: 2px solid var(--pq-gold-edge);
+}
+.book-tab .prop { width: 36px; height: 36px; }
+.journal { width: min(760px, 94vw); max-height: 88dvh; text-align: left; overscroll-behavior: contain; }
+.journal::backdrop { background: #101a2caa; }
+.journal h2, .journal h3 { margin: 0; }
+.journal h2 { font: 400 1.5rem/1.5 var(--pq-font-scene); }
+.journal .gold { margin-left: auto; }
+.journal-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid #b89a65; }
+.journal-entry strong { display: block; margin-bottom: 6px; color: #804527; }
+.journal :focus-visible, .letter :focus-visible { outline-color: var(--pq-navy); }
+@media (max-width: 460px) {
+  .banner .book-tab { padding: 2px 6px; min-height: var(--pq-hit); }
+  .banner .book-tab .prop { display: none; }
+}
+@media (max-width: 385px) {
+  .banner:has(.book-tab) .brand { display: none; }
+  .banner .journal-control { margin-right: auto; }
+}

@@ -1,3 +1,4 @@
+@import './journal.css';
 @import './river.css';
 @import './bench.css';
 @import './letter.css';
@@ -12,7 +13,7 @@ button, input { font: inherit; }
 button, summary, label { cursor: pointer; }
 button { min-height: 48px; border: 1px solid var(--pq-gold-edge); border-radius: var(--pq-radius); color: inherit; padding: .65rem 1rem; font-weight: 800; }
 h1[tabindex="-1"]:focus { outline: none; }
-:focus-visible { outline: 3px solid var(--pq-focus); box-shadow: 0 0 0 5px var(--pq-navy-deep); outline-offset: 4px; }
+:is(button, summary):focus-visible { outline: 3px solid var(--pq-focus); box-shadow: 0 0 0 5px var(--pq-navy-deep); outline-offset: 4px; }
 h1, p { margin: 0; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: var(--pq-ivory); background: var(--pq-navy); border-bottom: 3px solid var(--pq-gold-edge); }
 .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.375rem); font-weight: 900; }
@@ -55,7 +56,6 @@ button:hover { filter: brightness(1.07); }
 .reward-traveller { left: 0; width: min(38%, 380px); }
 .open-chest { width: clamp(105px, 16vw, 180px); filter: drop-shadow(0 0 20px #ffe28f); animation: arrive 500ms ease-out; }
 .ribbon { padding: .8em 1.4em; color: #291f09; font-size: clamp(1.45rem, 4vw, 3.25rem); background: url('./adventure/objects/ribbon.svg') center / 100% 100% no-repeat; }
-.lesson { padding: .45rem .8rem; border-radius: .6rem; background: #19284aeb; color: white; }
 .map-scene { padding: clamp(1rem, 4vw, 3rem); display: grid; align-content: space-between; }
 .map-scene h1 { width: fit-content; padding: .35rem .75rem; border-radius: .5rem; background: #182a4de8; color: white; }
 .trail { padding: 1rem 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.5rem, 10vw, 8rem); list-style: none; }
@@ -119,10 +119,6 @@ button:hover { filter: brightness(1.07); }
   .open-chest { width: 4rem; }
 }
 
-.real-names { display: grid; gap: .2rem; margin: 0; text-align: left; }
-.real-names div { display: flex; gap: .5rem; }
-.real-names dd { margin: 0; color: #ffe483; font-weight: 800; }
-.real-names dd::before { content: '→ ' / ''; color: white; }
 
 .station { display: grid; gap: 10px; width: min(42rem, 100%); }
 .observatory-desk .stage { align-content: end; }

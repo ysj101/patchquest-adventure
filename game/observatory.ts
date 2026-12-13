@@ -135,12 +135,6 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   ], '受信台へ', controls));
 }
 
-export function realNames(): HTMLElement {
-  const pairs = [['局のはんこ', '電子署名'], ['出した夜', '有効期限'], ['宛先', '宛先の確認'], ['使ったノート', '再送の防止']];
-  return element('dl', 'real-names', ...pairs.map(([story = '', real = '']) =>
-    element('div', '', element('dt', '', story), element('dd', '', real))));
-}
-
 export function mistObservatory(restore: () => void): HTMLElement {
   const desk = element('div', 'observatory-desk');
   const scene = element('section', 'scene arrival-scene',
