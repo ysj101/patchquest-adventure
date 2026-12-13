@@ -1,4 +1,4 @@
-import { objective, requestScene } from './dialogue';
+import { objective, portrait, requestScene } from './dialogue';
 import { prop, trialButton } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
@@ -6,7 +6,7 @@ import { letterCard, pictures } from './letter';
 import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
 
-const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
+const outcomes: Record<BoatOutcome, string> = { 受け取った: '通過', 止めた: '停止', 事故: '事故' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
 const labels: Record<Material, string> = {
   局のはんこと合う: '局の印章', 添えた見本と合う: '添付の見本', ノートにある: '受信台帳',
@@ -87,11 +87,12 @@ function assembly(rules: Rule[]): HTMLElement {
 
 function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
   const card = element('div', '');
+  card.setAttribute('aria-live', 'polite');
   const boats = records.map((record, index) => {
     const outcome = boatOutcome(record, failure);
     const boat = labelled(action('', () => { open(record, index); }, `boat ${outcomeClass[outcome]}`),
-      image(outcomeIcons[outcome]), `${index + 1}便`);
-    boat.setAttribute('aria-label', `${index + 1}便 ${outcome}`);
+      prop('cargo-boat'), `${index + 1}便`, element('span', '', outcomes[outcome]));
+    boat.setAttribute('aria-label', `${index + 1}便 ${outcomes[outcome]}`);
     boat.style.setProperty('--order', String(index));
     return boat;
   });
@@ -103,14 +104,14 @@ function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
   open(failure, failed);
   const problem = failure.order.incident ?? '正しい合図が止められて、船が待っている！';
   return element('section', 'receiver-log',
-    element('p', 'reaction', image('icons/alert.svg'), `${failed + 1}便 ${problem}`),
+    element('p', 'reaction', portrait('rio', 'worried'), `${failed + 1}便 ${problem}`),
+    element('p', 'mail', prop('letter-sealed'), '船を選んで手紙を読む'),
     element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
 function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
   const rules: Rule[] = [];
   const results = element('div', '');
-  results.setAttribute('role', 'status');
   const board = assembly(rules);
   const trial = trialButton(() => {
     const { records, failure } = simulate(incident, rules);
@@ -120,7 +121,11 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
     }
     if (!board.parentElement) trial.before(board);
     results.replaceChildren(report(records, failure));
-    results.scrollIntoView({ block: 'nearest' });
+    const message = results.querySelector('.reaction');
+    if (message instanceof HTMLElement) {
+      message.tabIndex = -1;
+      message.focus();
+    }
   });
   const signal = element('p', 'lantern', prop('lantern-off'), '展望灯は消えている');
   const controls = element('div', 'station', element('div', 'evidence', signal, results), element('div', 'workshop', trial));

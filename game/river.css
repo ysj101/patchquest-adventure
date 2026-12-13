@@ -1,0 +1,24 @@
+.receiver-log .reaction {
+  display: flex; align-items: center; gap: 10px; border: 1px solid var(--pq-gold-edge);
+  background: var(--pq-navy); color: var(--pq-ivory); font-weight: 400;
+}
+.receiver-log .portrait { width: 64px; }
+.river {
+  list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+  gap: 8px; background: linear-gradient(#346b9aee, #1d4569ee); border: 2px solid #76b1c2; border-radius: 8px;
+}
+.boat {
+  display: grid; place-items: center; background: #294b61; border-color: #86acb8; color: var(--pq-ivory);
+  padding: 4px; width: 100%; animation: sail 350ms ease-out backwards; animation-delay: calc(var(--order) * 80ms);
+}
+.boat .prop { width: 44px; height: 44px; }
+.boat.accident { background: #76342b; }
+.boat.stopped { background: #25334a; }
+.boat[aria-pressed=true] { border-color: var(--pq-focus); box-shadow: inset 0 0 0 2px var(--pq-focus); }
+.boat:focus-visible { outline-color: white; }
+@keyframes sail { from { transform: translateX(-10px); opacity: .4; } to { transform: none; opacity: 1; } }
+.mail { display: flex; gap: 8px; align-items: center; background: #17233bea; padding-inline: 12px; }
+.mail .prop { width: 32px; height: 32px; }
+@media (min-width: 1200px) {
+  .river { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}

@@ -13,12 +13,13 @@ test('観測所の記録から再開し、便の札を読み、札で組んだ�
   const letter = page.locator('.letter');
   await expect(letter.locator('.card-line').filter({ hasText: '局のはんこと合う' })).toContainText('いいえ');
   await expect(letter.locator('.card-line').filter({ hasText: '添えた見本と合う' })).toContainText('はい');
+  await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
   const first = await letter.locator('h3').innerText();
   const number = first.split(' ')[1];
   if (!number) throw new Error('手紙に番号がありません');
   await letter.locator('summary').click();
   await expect(letter.locator('.ledger')).toContainText('まだ記録はない');
-  await page.getByRole('button', { name: '3便 受け取った' }).click();
+  await page.getByRole('button', { name: '3便 通過' }).click();
   await expect(letter.locator('.card-line').filter({ hasText: '出した夜' })).toContainText('前の夜');
   await letter.locator('summary').click();
   await expect(letter.locator('.ledger')).toContainText(number);
@@ -32,6 +33,8 @@ test('観測所の記録から再開し、便の札を読み、札で組んだ�
   await add.click();
   await trial.click();
   await expect(page.getByText(/正しい合図が止められて/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '1便 停止' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '5便 事故' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByText('地図', { exact: true }).click();
   await page.getByText('霧の観測所へ戻る').click();
   await page.getByRole('button', { name: 'はい ＝ いいえ を外す' }).click();
