@@ -3,19 +3,9 @@ export interface Signals {
   keeper: boolean;
 }
 
-export type Relay = ReadonlySet<keyof Signals>;
-
-export function bridgeDown(relay: Relay, signals: Signals): boolean {
-  return relay.size > 0 && [...relay].every((key) => signals[key]);
-}
-
-const trials = [
-  { power: false, keeper: false },
-  { power: true, keeper: false },
-  { power: false, keeper: true },
-  { power: true, keeper: true },
-];
-
-export function inspectBridge(relay: Relay): Signals | undefined {
-  return trials.find((signals) => bridgeDown(relay, signals) !== (signals.power && signals.keeper));
+export function bridgeState({ power, keeper }: Signals) {
+  if (!power && !keeper) return 'off';
+  if (!power) return 'needsPower';
+  if (!keeper) return 'needsPermission';
+  return 'down';
 }

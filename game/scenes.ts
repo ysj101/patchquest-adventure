@@ -67,7 +67,7 @@ export function introduction(enter: () => void): HTMLElement {
     element('div', 'field-notes',
       element('h1', 'instruction', '川沿いの街へ'),
       element('p', 'speech', 'あなたは壊れた仕掛けを直しながら旅をする冒険者。', element('br', ''),
-        '川沿いの街に着くと、操作盤の故障で橋が上がったまま。', element('br', ''),
+        '川沿いの街に着くと、電源が切れて橋が上がったまま。', element('br', ''),
         '荷車が渡れず、橋守のミナが助けを求めている。'),
       action('灯橋へ向かう', enter, 'gold')));
 }
