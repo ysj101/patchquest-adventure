@@ -11,8 +11,6 @@ const artwork = [
   'backgrounds/overworld.webp', 'backgrounds/clear-stage.webp',
   'characters/explorer-idle.png', 'characters/explorer-back.png', 'characters/explorer-celebrate.png',
   'objects/flag.svg', 'objects/chest-open.svg', 'objects/ribbon.svg',
-  'icons/key.svg', 'icons/file.svg', 'icons/book.svg', 'icons/check.svg', 'icons/close.svg',
-  'icons/clock.svg', 'icons/map.svg', 'icons/alert.svg',
 ];
 
 await assertDomSafety();
