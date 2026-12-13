@@ -1,3 +1,4 @@
+@import './letter.css';
 @import './bridge.css';
 @import './dialogue.css';
 @import './tokens.css';
@@ -135,12 +136,6 @@ button:hover { filter: brightness(1.07); }
 .boat.accident { background: #ffd2c2; border-color: #b23a1f; }
 .boat[aria-pressed=true] { outline: 3px solid #ffe483; outline-offset: 1px; }
 @keyframes sail { from { transform: translateX(-1.2rem); opacity: 0; } to { transform: none; opacity: 1; } }
-.letter { display: grid; gap: .45rem; padding: .7rem .9rem; border-radius: .85rem; background: #fff3d4; color: #172244; box-shadow: 0 4px 15px #1924415c; }
-.letter h3 { margin: 0; font-size: 1.05rem; }
-.card-lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .3rem .9rem; margin: 0; }
-.card-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-bottom: .15rem; border-bottom: 1px dashed #d9b977; }
-.card-line dd { margin: 0; font-weight: 800; }
-.verdict { font-weight: 800; }
 .console-title { margin: 0; font-size: 1.1rem; }
 .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
 .rules:empty { display: none; }

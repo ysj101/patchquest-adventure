@@ -11,8 +11,15 @@ test('観測所の記録から再開し、便の札を読み、札で組んだ�
   const letter = page.locator('.letter');
   await expect(letter.locator('.card-line').filter({ hasText: '局のはんこと合う' })).toContainText('いいえ');
   await expect(letter.locator('.card-line').filter({ hasText: '添えた見本と合う' })).toContainText('はい');
+  const first = await letter.locator('h3').innerText();
+  const number = first.split(' ')[1];
+  if (!number) throw new Error('手紙に番号がありません');
+  await letter.locator('summary').click();
+  await expect(letter.locator('.ledger')).toContainText('まだ記録はない');
   await page.getByRole('button', { name: '3便 受け取った' }).click();
   await expect(letter.locator('.card-line').filter({ hasText: '出した夜' })).toContainText('前の夜');
+  await letter.locator('summary').click();
+  await expect(letter.locator('.ledger')).toContainText(number);
   const add = page.getByRole('button', { name: '＋ 条件を足す' });
   await expect(add).toBeDisabled();
   const cards = page.getByRole('group', { name: '札' });
