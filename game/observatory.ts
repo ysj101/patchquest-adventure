@@ -2,21 +2,17 @@ import { objective, requestScene } from './dialogue';
 import { prop, trialButton } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
-import { type BoatOutcome, boatOutcome, orderCard, verdict } from './order-card';
+import { letterCard, pictures } from './letter';
+import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
 
-const icons: Record<Material, string> = {
-  局のはんこと合う: 'icons/key.svg', 添えた見本と合う: 'icons/file.svg', ノートにある: 'icons/book.svg',
-  はい: 'icons/check.svg', いいえ: 'icons/close.svg', 出した夜: 'icons/clock.svg', 今夜: 'icons/clock.svg',
-  宛先: 'icons/map.svg', ここ: 'objects/flag.svg',
-};
 const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
 const comparisonNames: Record<Comparison, string> = { '＝': '同じ', '≠': 'ちがう' };
 type Side = 'left' | 'right';
 
 function tag(material: Material): HTMLElement {
-  return element('span', 'material', image(icons[material]), material);
+  return element('span', 'material', prop(pictures[material]), material);
 }
 
 function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTMLButtonElement {
@@ -74,14 +70,6 @@ function assembly(rules: Rule[]): HTMLElement {
   });
   return element('div', 'console', element('h2', 'console-title', '受信台'),
     element('p', '', '条件が全部合う便だけ受け取る'), list, add);
-}
-
-function letterCard(record: ReceiptRecord, position: number): HTMLElement {
-  const lines = orderCard(record).map(({ material, value }) =>
-    element('div', 'card-line', element('dt', '', tag(material)), element('dd', '', value)));
-  return element('article', 'letter',
-    element('h3', '', `${position}便 ${record.order.number}番 ${record.order.command}`),
-    element('dl', 'card-lines', ...lines), element('p', 'verdict', verdict(record)));
 }
 
 function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
