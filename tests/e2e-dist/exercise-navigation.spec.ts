@@ -47,8 +47,8 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await trial.click();
   await expect(page.getByText(/局が出していない合図/)).toBeVisible();
   const cards = page.getByRole('group', { name: '札' });
-  for (const [left, right] of [['局のはんこと合う', 'はい'], ['出した夜', '今夜'],
-    ['宛先', 'ここ'], ['ノートにある', 'いいえ']] as const) {
+  for (const [left, right] of [['局の印章', 'はい'], ['出した夜', '今夜'],
+    ['手紙の宛先', 'この観測所'], ['受信台帳', 'いいえ']] as const) {
     await cards.getByRole('button', { name: left, exact: true }).click();
     await cards.getByRole('button', { name: right, exact: true }).click();
     await page.getByRole('button', { name: '＋ 条件を足す' }).click();
