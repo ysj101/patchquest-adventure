@@ -13,7 +13,7 @@ button, input { font: inherit; }
 button, summary, label { cursor: pointer; }
 button { min-height: 48px; border: 1px solid var(--pq-gold-edge); border-radius: var(--pq-radius); color: inherit; padding: .65rem 1rem; font-weight: 800; }
 h1[tabindex="-1"]:focus { outline: none; }
-:focus-visible { outline: 3px solid var(--pq-focus); box-shadow: 0 0 0 5px var(--pq-navy-deep); outline-offset: 4px; }
+:is(button, summary):focus-visible { outline: 3px solid var(--pq-focus); box-shadow: 0 0 0 5px var(--pq-navy-deep); outline-offset: 4px; }
 h1, p { margin: 0; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: var(--pq-ivory); background: var(--pq-navy); border-bottom: 3px solid var(--pq-gold-edge); }
 .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.375rem); font-weight: 900; }

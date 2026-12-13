@@ -11,3 +11,11 @@
 .journal-entry { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid #b89a65; }
 .journal-entry strong { display: block; margin-bottom: 6px; color: #804527; }
 .journal :focus-visible, .letter :focus-visible { outline-color: var(--pq-navy); }
+@media (max-width: 460px) {
+  .banner .book-tab { padding: 2px 6px; min-height: var(--pq-hit); }
+  .banner .book-tab .prop { display: none; }
+}
+@media (max-width: 385px) {
+  .banner:has(.book-tab) .brand { display: none; }
+  .banner .journal-control { margin-right: auto; }
+}
