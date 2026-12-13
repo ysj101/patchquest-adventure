@@ -1,17 +1,12 @@
 import { expect, it } from 'vitest';
-import { bridgeDown, inspectBridge } from '../../game/bridge';
+import { bridgeState } from '../../game/bridge';
 import { readStop, saveStop } from '../../game/journey';
 
-it('両方の合図を受ける橋は、四通りのうち両方が入った時だけ下りる', () => {
-  for (const power of [false, true]) {
-    for (const keeper of [false, true]) {
-      expect(bridgeDown(new Set(['power', 'keeper']), { power, keeper })).toBe(power && keeper);
-    }
-  }
-  expect(inspectBridge(new Set(['power', 'keeper']))).toBeUndefined();
-  expect(inspectBridge(new Set(['power']))).toEqual({ power: true, keeper: false });
-  expect(inspectBridge(new Set(['keeper']))).toEqual({ power: false, keeper: true });
-  expect(inspectBridge(new Set())).toEqual({ power: true, keeper: true });
+it('両方が入ると橋が下り、それ以外は足りない合図が分かる', () => {
+  expect(bridgeState({ power: false, keeper: false })).toBe('off');
+  expect(bridgeState({ power: true, keeper: false })).toBe('needsPermission');
+  expect(bridgeState({ power: false, keeper: true })).toBe('needsPower');
+  expect(bridgeState({ power: true, keeper: true })).toBe('down');
 });
 
 it('保存した到達地点だけを読み、未知の記録や保存エラーを扱う', () => {

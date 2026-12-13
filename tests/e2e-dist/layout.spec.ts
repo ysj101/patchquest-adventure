@@ -73,6 +73,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
         await page.getByRole('button', { name }).click();
         await check();
       }
+      if (size === '100%') {
+        await expect(page.getByRole('button', { name: '試運転する' })).toBeInViewport({ ratio: 1 });
+      }
       for (const stop of ['open', 'observatory', 'complete']) {
         await page.evaluate((value) => { localStorage.setItem('patchquest-lantern-journey', value); }, stop);
         await page.reload();
