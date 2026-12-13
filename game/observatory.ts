@@ -1,3 +1,5 @@
+import { objective, requestScene } from './dialogue';
+import { prop, trialButton } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
 import { type BoatOutcome, boatOutcome, orderCard, verdict } from './order-card';
@@ -109,19 +111,22 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const results = element('div', '');
   results.setAttribute('role', 'status');
   const board = assembly(rules);
-  board.hidden = true;
-  const trial = action('試運転する', () => {
+  const trial = trialButton(() => {
     const { records, failure } = simulate(incident, rules);
     if (!failure) {
       restore();
       return;
     }
-    board.hidden = false;
+    if (!board.parentElement) trial.before(board);
     results.replaceChildren(report(records, failure));
     results.scrollIntoView({ block: 'nearest' });
-  }, 'gold');
-  desk.append(element('p', 'speech', element('span', 'chapter', '本編'), 'リオ「展望灯が乱れて、船が止まっちゃった！', element('br', ''),
-    '正しい合図だけを、1回ずつ届けて」'), results, board, trial);
+  });
+  const signal = element('p', 'lantern', prop('lantern-off'), '展望灯は消えている');
+  const controls = element('div', 'station', signal, results, trial);
+  desk.append(objective('船を安全に通そう'), requestScene('rio', [
+    ['worried', '灯りが乱れて、船が止まってしまった！'],
+    ['neutral', '正しい合図だけを、一度ずつ届けてほしいんだ。'],
+  ], '受信台へ', controls));
 }
 
 export function realNames(): HTMLElement {
@@ -136,7 +141,9 @@ export function mistObservatory(restore: () => void): HTMLElement {
     element('h1', 'place-title', '霧の観測所'),
     image('characters/explorer-back.png', 'traveller observatory-traveller'), desk);
   async function prepare(): Promise<void> {
-    desk.replaceChildren(element('p', 'speech', '指令を受信中…'));
+    const notice = element('p', 'notice', '指令を受信中…');
+    notice.setAttribute('role', 'status');
+    desk.replaceChildren(notice);
     try {
       const [shift, first] = crypto.getRandomValues(new Uint16Array(2));
       if (shift === undefined || first === undefined) throw new Error('当番と番号を作れません');
@@ -144,8 +151,8 @@ export function mistObservatory(restore: () => void): HTMLElement {
       desk.replaceChildren();
       install(desk, incident, restore);
     } catch {
-      desk.replaceChildren(element('p', 'speech', '署名を準備できませんでした。', element('br', ''),
-        '安全な接続で開いてください。'), action('受信し直す', () => { void prepare(); }));
+      notice.replaceChildren('署名を準備できませんでした。', element('br', ''), '安全な接続で開いてください。');
+      desk.append(action('受信し直す', () => { void prepare(); }));
     }
   }
   void prepare();
