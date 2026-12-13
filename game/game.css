@@ -1,16 +1,17 @@
-@import '../docs/design/patchquest-ui-handoff/design/tokens.css';
+@import './dialogue.css';
+@import './tokens.css';
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-width: 280px; color: #172244; background: #eff3fc; font: 500 1rem/1.55 system-ui, sans-serif; }
+body { margin: 0; min-width: 280px; color: var(--pq-ivory); background: var(--pq-navy-deep); font: 400 var(--pq-size-body)/var(--pq-line-body) var(--pq-font-body); }
 button, input { font: inherit; }
 button, summary, label { cursor: pointer; }
-button { min-height: 48px; border: 1px solid #abbadc; border-radius: .9rem; color: inherit; padding: .65rem 1rem; font-weight: 800; }
+button { min-height: 48px; border: 1px solid var(--pq-gold-edge); border-radius: var(--pq-radius); color: inherit; padding: .65rem 1rem; font-weight: 800; }
 h1[tabindex="-1"]:focus { outline: none; }
-:focus-visible { outline: 3px solid #3970ed; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--pq-focus); box-shadow: 0 0 0 5px var(--pq-navy-deep); outline-offset: 4px; }
 h1, p { margin: 0; }
-.banner { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: white; background: #202e4c; }
-.brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.8rem); font-weight: 900; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-height: 64px; padding: .5rem clamp(.7rem, 3vw, 3rem); color: var(--pq-ivory); background: var(--pq-navy); border-bottom: 3px solid var(--pq-gold-edge); }
+.brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: clamp(1rem, 3vw, 1.375rem); font-weight: 900; }
 .brand img { width: 35px; height: 40px; }
 .nav-button { white-space: nowrap; background: #384a6e; border-color: #66799b; min-height: 44px; }
 body { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
@@ -18,26 +19,32 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .scene { position: relative; overflow: hidden; isolation: isolate; background-color: #3579a9; background-size: cover; }
 .title-scene, .map-scene { background-image: url('./adventure/backgrounds/overworld.webp'); background-position: 50% 58%; }
 .title-scene { display: grid; align-items: center; padding: clamp(2rem, 6vw, 6rem); }
-.title-copy { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; color: white; text-shadow: 0 4px 12px #12315b; }
+.title-copy { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; color: var(--pq-ivory); text-shadow: 0 3px 0 #17233b, 0 0 8px #17233b; }
 .eyebrow { font-weight: 800; }
-.title-copy h1 { margin: .5rem 0 1rem; font-size: clamp(2.6rem, 8vw, 7rem); line-height: .96; letter-spacing: -.06em; font-weight: 950; }
+.title-copy h1 { margin: .5rem 0 1rem; font-size: clamp(2.6rem, 8vw, 7rem); line-height: .96; font-family: var(--pq-font-scene); font-weight: 400; }
 .title-copy h1 span { display: block; color: #fff3b4; }
 .title-line { font-weight: 800; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .restart-warning { flex-basis: 100%; font-weight: 800; }
 .gold { background: linear-gradient(#ffe483,#ffc42d); border: 1px solid #946205; border-bottom: 4px solid #c2840d; color: #322800; box-shadow: 0 4px 10px #14244533; }
-.secondary, .signal { color: #172244; background: #f1f6ff; }
+.secondary { color: var(--pq-ivory); background: var(--pq-navy); }
+.signal { color: #172244; background: #f1f6ff; }
 button:hover { filter: brightness(1.07); }
 .traveller { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 1; width: min(34%, 380px); bottom: 0; }
 .title-traveller { right: 5%; }
 .bridge-scene { display: grid; align-items: end; padding: 4rem clamp(.75rem, 3vw, 2.5rem) 1rem; background-image: url('./adventure/world/bridge-up.jpg'); background-position: 50% 60%; }
-.place-title { position: absolute; z-index: 1; left: 1rem; top: .85rem; padding: .35rem .8rem; border-radius: .55rem; color: white; background: #172244e8; font-size: clamp(1.25rem, 3.5vw, 2rem); }
+.place-title, .prologue-title {
+  position: absolute; z-index: 1; left: 2rem; top: 1.5rem; letter-spacing: .06em;
+  font: 400 var(--pq-size-title)/1.25 var(--pq-font-scene); color: var(--pq-ivory);
+  text-shadow: 0 3px #252538, 2px 0 #252538, -2px 0 #252538, 0 -2px #252538;
+  animation: place-fade var(--pq-time-place) ease-out;
+}
+.place-title::after { content: ''; display: inline-block; vertical-align: middle; width: 5vw; height: 2px; background: linear-gradient(90deg, var(--pq-gold), transparent); }
 .bridge-scene::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('./adventure/world/bridge-down.jpg') 50% 60% / cover; opacity: 0; transition: opacity 300ms ease; }
 .bridge-down::before { opacity: 1; }
 .keeper { width: clamp(70px, 12%, 160px); right: 28%; bottom: 1rem; }
 .bridge-traveller { right: 5%; bottom: 1rem; }
-.field-notes { position: relative; z-index: 2; display: grid; gap: .65rem; justify-items: start; max-width: min(35rem, 64%); }
-.speech, .instruction, .reaction { color: #172244; background: #f9fbff; border-radius: .75rem; padding: .55rem .8rem; }
+.speech, .reaction { color: #172244; background: #f9fbff; border-radius: .75rem; padding: .55rem .8rem; }
 .reaction { background: #fff0bd; font-weight: 800; }
 .reaction:empty { display: none; }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
@@ -59,13 +66,14 @@ button:hover { filter: brightness(1.07); }
 .map-scene { padding: clamp(1rem, 4vw, 3rem); display: grid; align-content: space-between; }
 .map-scene h1 { width: fit-content; padding: .35rem .75rem; border-radius: .5rem; background: #182a4de8; color: white; }
 .trail { padding: 1rem 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.5rem, 10vw, 8rem); list-style: none; }
-.map-point { display: grid; justify-items: center; align-content: center; min-width: 120px; padding: .6rem; border-radius: .65rem; background: #f4f9ffed; }
+.map-point { display: grid; justify-items: center; align-content: center; min-width: 120px; padding: .6rem; border-radius: .65rem; background: var(--pq-parchment); color: var(--pq-ink); border: 3px double var(--pq-parchment-edge); }
 .map-point img { width: 35px; height: 44px; }
 .map-return { justify-self: end; }
 .arrival-scene { background-image: url('./adventure/world/observatory.jpg'); background-position: center; padding: 5rem 1rem 1rem; }
 .observatory-lit { background-image: url('./adventure/world/observatory-lit.jpg'); background-position: 60% center; }
 .observatory-lit > :not(.traveller) { margin-right: min(22vw, 260px); }
 .storage-notice { margin: 0 auto; max-width: 1000px; padding-inline: 1rem; }
+@keyframes place-fade { from { opacity: .4; } to { opacity: 1; } }
 @keyframes arrive { from { transform: translateY(.8rem); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -96,13 +104,13 @@ button:hover { filter: brightness(1.07); }
   }
   .bridge-down::before { background-image: url('./adventure/world/bridge-down.jpg'); }
   .arrival-scene::before { background-image: url('./adventure/world/observatory.jpg'); }
-  .place-title { position: static; grid-area: 2 / 1; border-radius: 0; font-size: 1.15rem; }
+  .place-title { position: static; grid-area: 2 / 1; padding: .25rem .65rem; font-size: 1.5rem; }
   .bridge-traveller, .keeper, .observatory-traveller {
     grid-area: 1 / 1; position: static; align-self: end; justify-self: end; width: 34%; height: 65%; object-fit: contain; object-position: bottom;
   }
   .keeper { justify-self: start; margin-left: 4%; width: 18%; height: 52%; }
-  .field-notes, .observatory-desk { max-width: 100%; min-width: 0; align-content: start; gap: .45rem; }
-  .bridge-scene .field-notes, .observatory-desk { grid-area: 3 / 1; overflow: auto; padding: .65rem; }
+  .bridge-stage, .observatory-desk { max-width: 100%; min-width: 0; align-content: start; gap: .45rem; }
+  .bridge-scene .bridge-stage, .observatory-desk { grid-area: 3 / 1; overflow: auto; padding: .65rem; }
   .console, .receiver-log, .observatory-desk { grid-template-columns: minmax(0, 1fr); }
   .console { padding: .55rem; gap: .45rem; }
 }
@@ -111,9 +119,9 @@ button:hover { filter: brightness(1.07); }
   .bridge-scene, .arrival-scene { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .bridge-scene::before, .arrival-scene::before, .bridge-traveller, .keeper, .observatory-traveller { grid-area: 1 / 1 / -1 / 2; }
   .place-title { grid-area: 1 / 2; }
-  .bridge-scene .field-notes, .bridge-scene .console { gap: .3rem; padding: .3rem; }
-  .bridge-scene :is(.speech, .instruction, .reaction) { padding-block: .25rem; }
-  .bridge-scene .field-notes, .observatory-desk { grid-area: 2 / 2; }
+  .bridge-scene .bridge-stage, .bridge-scene .console { gap: .3rem; padding: .3rem; }
+  .bridge-scene :is(.speech, .reaction) { padding-block: .25rem; }
+  .bridge-scene .bridge-stage, .observatory-desk { grid-area: 2 / 2; }
   .title-scene, .reward-scene { padding-right: 26%; align-content: safe center; }
   .title-copy h1 { font-size: 2.4rem; }
   .title-traveller, .reward-traveller { position: absolute; left: auto; right: 0; width: 24%; }

@@ -1,0 +1,42 @@
+.stage { position: relative; z-index: 2; display: grid; gap: 10px; min-width: 0; }
+.dialogue {
+  display: grid; grid-template-columns: var(--pq-portrait) minmax(0, 1fr); align-items: center;
+  position: relative; gap: 20px; width: min(var(--pq-dialogue-max), 100%); margin: 24px auto 0;
+  padding: 22px 22px 16px; min-height: 180px; text-align: left;
+  background: var(--pq-navy) url('./adventure/world/narrative/textures/dialogue.png');
+  border: 3px solid var(--pq-gold-edge); outline: 2px solid #342c32; border-radius: var(--pq-radius);
+  box-shadow: inset 0 0 0 3px #29354c, inset 0 0 0 5px #806b49, 0 8px 22px #101a2c78;
+}
+.nameplate {
+  position: absolute; top: -1.2em; left: 18px; padding: 4px 16px; color: var(--pq-gold);
+  background: var(--pq-wood); border: 2px solid var(--pq-gold-edge); box-shadow: 0 3px #261d24;
+  border-radius: 4px; font: 400 1.0625rem/1.5 var(--pq-font-scene);
+}
+.face { align-self: end; }
+.face:empty { display: none; }
+.face:empty + .words { grid-column: 1 / -1; }
+.portrait { display: block; width: 100%; image-rendering: pixelated; }
+.line { min-height: 3.5em; white-space: pre-line; font: 400 var(--pq-size-dialogue)/var(--pq-line-dialogue) var(--pq-font-scene); }
+.advance, .objective { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.advance { justify-content: space-between; }
+.pages { color: var(--pq-gold); font-size: .8rem; }
+.replay, .objective { background: #17233bf2; color: var(--pq-ivory); }
+.replay { justify-self: start; }
+.objective { position: absolute; top: 24px; right: 32px; padding: 8px 14px; border: 1px solid var(--pq-gold-edge); border-radius: 4px; }
+.objective img { width: 24px; }
+.prologue { align-items: end; padding: 2rem; }
+.prologue .stage { position: static; }
+.prologue .title-traveller, .bridge-scene:has(.dialogue) .traveller { bottom: 18%; }
+.bridge-stage .stage:has(.console) { width: min(480px, 60%); }
+@media (max-width: 600px), (max-height: 550px) {
+  .dialogue { gap: 8px; padding: 1.2rem 12px 12px; margin-top: 1.4rem; grid-template-columns: 64px minmax(0, 1fr); }
+  .face { align-self: start; }
+  .words { display: contents; }
+  .face:empty + .words .line, .advance { grid-column: 1 / -1; }
+  .line { min-height: 0; }
+  .bridge-stage .stage:has(.console) { width: 100%; }
+  .objective { position: static; width: fit-content; margin-bottom: 6px; padding: 3px 8px; }
+  .prologue .title-traveller { order: 0; bottom: 0; }
+  .prologue .prologue-title { position: static; }
+  .prologue { align-content: end; }
+}

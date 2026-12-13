@@ -69,7 +69,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
         await checkPhone(page);
       };
       await check();
-      for (const name of ['冒険をはじめる', '灯橋へ向かう', '橋を動かしてみる']) {
+      for (const name of ['冒険をはじめる', 'つづける', '灯橋へ向かう', 'つづける', '橋を動かしてみる']) {
         await page.getByRole('button', { name }).click();
         await check();
       }

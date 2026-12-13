@@ -6,3 +6,15 @@ PatchQuest Adventure の絵
 
 灯橋の街、橋の二つの状態、橋守のミナ、霧の観測所と展望灯
   本作のために作成した画像。管理元: game/art/
+
+画面の書体（改変なし、利用条件の全文は assets/adventure/world/narrative/fonts/OFL.txt）
+  https://github.com/google/fonts/tree/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/
+  dotgothic16 と mplusrounded1c の各書体。両方とも SIL Open Font License 1.1。
+  SHA-256
+3ad9af88726d42b40f7f365f0dcac785af73cf20ea6f1d5b44e57cc21150b8f1  DotGothic16-Regular.ttf
+c698330e24aadd0da80cab1f321eee9c052d41b66ef84e7e5379e81fb084a890  MPLUSRounded1c-Bold.ttf
+fd003ca21668b7f1ab5665accd1a785587b75e18b8edff65c663fa6facefd882  MPLUSRounded1c-Regular.ttf
+
+会話、道具、手紙の追加素材
+  本作用に提供された patchquest-narrative-kit の assets/manifest.json に記載の個別画像。
+  肖像は生成画像の切り出しと透過処理。独立した再配布ライセンスの記載なし。
