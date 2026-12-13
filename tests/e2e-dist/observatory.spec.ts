@@ -1,22 +1,31 @@
 import { expect, test } from './fixtures';
 
-test('観測所の記録から再開し、正常便を止めた条件を調べて外せる', async ({ page }) => {
+test('観測所の記録から再開し、便の札を読み、札で組んだ条件を外せる', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => { localStorage.setItem('patchquest-lantern-journey', 'observatory'); });
   await page.reload();
   await page.getByText('つづきから').click();
-  const trial = page.getByText('試運転する');
+  const trial = page.getByRole('button', { name: '試運転する' });
   await trial.click();
-  await expect(page.getByText(/局の鍵で有効：いいえ 添付鍵で有効：はい/)).toBeVisible();
-  await page.getByText('2便', { exact: true }).click();
-  await expect(page.getByText(/添付鍵で有効：いいえ/)).toBeVisible();
-  await page.getByLabel('比較').selectOption({ label: '不一致' });
-  await page.getByText('条件を追加').click();
+  await expect(page.getByText(/局が出していない合図/)).toBeVisible();
+  const letter = page.locator('.letter');
+  await expect(letter.locator('.card-line').filter({ hasText: '局のはんこと合う' })).toContainText('いいえ');
+  await expect(letter.locator('.card-line').filter({ hasText: '添えた見本と合う' })).toContainText('はい');
+  await page.getByRole('button', { name: '3便 受け取った' }).click();
+  await expect(letter.locator('.card-line').filter({ hasText: '出した夜' })).toContainText('前の夜');
+  const add = page.getByRole('button', { name: '＋ 条件を足す' });
+  await expect(add).toBeDisabled();
+  const cards = page.getByRole('group', { name: '札' });
+  await cards.getByRole('button', { name: 'はい', exact: true }).click();
+  await page.getByRole('button', { name: '比べ方 同じ' }).click();
+  await page.getByRole('button', { name: '比べ方 ちがう' }).click();
+  await cards.getByRole('button', { name: 'いいえ', exact: true }).click();
+  await add.click();
   await trial.click();
-  await expect(page.getByText(/必要な合図が届かず/)).toBeVisible();
+  await expect(page.getByText(/正しい合図が止められて/)).toBeVisible();
   await page.getByText('地図', { exact: true }).click();
   await page.getByText('霧の観測所へ戻る').click();
-  await page.getByText(/を外す/).click();
+  await page.getByRole('button', { name: 'はい ＝ いいえ を外す' }).click();
   await trial.click();
-  await expect(page.getByText(/管理局に記録のない/)).toBeVisible();
+  await expect(page.getByText(/局が出していない合図/)).toBeVisible();
 });

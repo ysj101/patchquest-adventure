@@ -20,11 +20,11 @@ async function issue(authority: CryptoKeyPair, stranger: CryptoKeyPair, shift: n
   }
   const valid = await sign(first);
   return [
-    await sign(first, { signer: stranger, incident: '管理局に記録のない合図で船が動いた！' }),
-    await sign(first + 1, { altered: true, incident: '局の原本は消灯なのに灯りがついた！' }),
-    await sign(first + 2, { issued: shift - 1, incident: '前の当番の合図が復活した！' }),
-    await sign(first + 3, { destination: '灯橋', incident: '橋の合図に展望灯が応じた！' }),
-    valid, { ...valid, incident: '同じ合図が重なり船が引き返した！' }, await sign(first + 4),
+    await sign(first, { signer: stranger, incident: '局が出していない合図で、船が動いた！' }),
+    await sign(first + 1, { altered: true, incident: '局は「消灯」と書いたのに、灯りがついた！' }),
+    await sign(first + 2, { issued: shift - 1, incident: '前の夜の合図で、灯りがついた！' }),
+    await sign(first + 3, { destination: '灯橋', incident: '灯橋あての合図で、展望灯がついた！' }),
+    valid, { ...valid, incident: '同じ合図が2回届いて、船が引き返した！' }, await sign(first + 4),
   ];
 }
 

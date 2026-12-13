@@ -41,14 +41,16 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '川の向こうへ渡る' }).click();
   await trial.click();
-  await expect(page.getByText(/管理局に記録のない/)).toBeVisible();
-  for (const [left, right] of [['局の鍵で有効', 'はい'], ['発行当番', '今の当番'],
-    ['宛先', '現在地'], ['番号が台帳にある', 'いいえ']] as const) {
-    await page.getByLabel('左の材料').selectOption({ label: left });
-    await page.getByLabel('右の材料').selectOption({ label: right });
-    await page.getByRole('button', { name: '条件を追加' }).click();
+  await expect(page.getByText(/局が出していない合図/)).toBeVisible();
+  const cards = page.getByRole('group', { name: '札' });
+  for (const [left, right] of [['局のはんこと合う', 'はい'], ['出した夜', '今夜'],
+    ['宛先', 'ここ'], ['ノートにある', 'いいえ']] as const) {
+    await cards.getByRole('button', { name: left, exact: true }).click();
+    await cards.getByRole('button', { name: right, exact: true }).click();
+    await page.getByRole('button', { name: '＋ 条件を足す' }).click();
     await trial.click();
   }
+  await expect(page.getByText('電子署名')).toBeVisible();
   await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
   await page.getByRole('button', { name: '地図を見る' }).click();
   await expect(page.getByText('復旧済み・現在地')).toBeVisible();
