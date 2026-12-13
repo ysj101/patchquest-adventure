@@ -27,16 +27,21 @@
 .prologue { align-items: end; padding: 2rem; }
 .prologue .stage { position: static; }
 .prologue .title-traveller, .bridge-scene:has(.dialogue) .traveller { bottom: 18%; }
-.bridge-stage .stage:has(.console) { width: min(480px, 60%); }
+.bridge-stage .stage:has(.wood) { width: min(480px, 60%); }
 @media (max-width: 600px), (max-height: 550px) {
   .dialogue { gap: 8px; padding: 1.2rem 12px 12px; margin-top: 1.4rem; grid-template-columns: 64px minmax(0, 1fr); }
   .face { align-self: start; }
   .words { display: contents; }
   .face:empty + .words .line, .advance { grid-column: 1 / -1; }
   .line { min-height: 0; }
-  .bridge-stage .stage:has(.console) { width: 100%; }
+  .bridge-stage .stage:has(.wood) { width: 100%; }
   .objective { position: static; width: fit-content; margin-bottom: 6px; padding: 3px 8px; }
   .prologue .title-traveller { order: 0; bottom: 0; }
   .prologue .prologue-title { position: static; }
   .prologue { align-content: end; }
 }
+
+.victory { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--pq-navy) url('./adventure/world/narrative/textures/dialogue.png'); border: 3px double var(--pq-gold-edge); text-align: left; }
+.victory .portrait { width: 74px; }
+.victory strong { display: block; color: var(--pq-gold); }
+.victory p { font: 400 var(--pq-size-dialogue)/var(--pq-line-dialogue) var(--pq-font-scene); }

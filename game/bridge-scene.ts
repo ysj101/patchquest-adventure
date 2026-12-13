@@ -1,9 +1,10 @@
+import { prop, trialButton } from './tools';
 import { objective, requestScene } from './dialogue';
 import { bridgeState, type Signals } from './bridge';
 import { action, element, image } from './dom';
 
 const guidance = {
-  off: ['橋は上がったまま', '電源とミナの許可を入れよう'],
+  off: ['橋は上がったまま', '動かす力と、安全の合図が必要だよ。'],
   needsPower: ['橋は上がったまま', '電源を入れよう'],
   needsPermission: ['橋は上がったまま', 'ミナの許可を入れよう'],
   down: ['橋が下りた', '「試運転する」を押そう'],
@@ -26,17 +27,17 @@ function switchPanel(scene: HTMLElement, open: () => void): HTMLElement {
   const signals = { power: false, keeper: false };
   const result = element('p', 'reaction');
   result.setAttribute('role', 'status');
-  const trial = action('試運転する', open, 'gold');
+  const trial = trialButton(open);
   const update = () => {
     const state = bridgeState(signals);
     scene.classList.toggle('bridge-down', state === 'down');
     trial.disabled = state !== 'down';
     const [status, next] = guidance[state];
-    result.replaceChildren(status, element('br', ''), next);
+    result.replaceChildren(prop(state === 'down' ? 'lantern-on' : 'lantern-off'), element('span', '', status, element('br', ''), next));
   };
   update();
-  return element('div', 'console', result,
-    element('div', 'signals', signal('電源', signals, 'power', update), signal('ミナの許可', signals, 'keeper', update)), trial);
+  return element('div', 'wood', element('h2', '', '灯橋の操作盤'),
+    element('div', 'signals', signal('電源', signals, 'power', update), signal('ミナの許可', signals, 'keeper', update)), result, trial);
 }
 
 function signal(label: string, signals: Signals, key: keyof Signals, update: () => void): HTMLButtonElement {
@@ -49,7 +50,7 @@ function signal(label: string, signals: Signals, key: keyof Signals, update: () 
   button.setAttribute('aria-label', label);
   function paint(): void {
     button.setAttribute('aria-checked', String(signals[key]));
-    button.replaceChildren(label, element('span', 'switch-track'), signals[key] ? '入' : '切');
+    button.replaceChildren(prop(key === 'power' ? 'power-crystal' : 'permission-token'), label, element('strong', '', signals[key] ? '入' : '切'));
   }
   paint();
   return button;
