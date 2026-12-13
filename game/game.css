@@ -1,3 +1,4 @@
+@import './dialogue.css';
 @import './tokens.css';
 
 * { box-sizing: border-box; }
@@ -32,7 +33,7 @@ button:hover { filter: brightness(1.07); }
 .traveller { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 1; width: min(34%, 380px); bottom: 0; }
 .title-traveller { right: 5%; }
 .bridge-scene { display: grid; align-items: end; padding: 4rem clamp(.75rem, 3vw, 2.5rem) 1rem; background-image: url('./adventure/world/bridge-up.jpg'); background-position: 50% 60%; }
-.place-title {
+.place-title, .prologue-title {
   position: absolute; z-index: 1; left: 2rem; top: 1.5rem; letter-spacing: .06em;
   font: 400 var(--pq-size-title)/1.25 var(--pq-font-scene); color: var(--pq-ivory);
   text-shadow: 0 3px #252538, 2px 0 #252538, -2px 0 #252538, 0 -2px #252538;
@@ -43,8 +44,7 @@ button:hover { filter: brightness(1.07); }
 .bridge-down::before { opacity: 1; }
 .keeper { width: clamp(70px, 12%, 160px); right: 28%; bottom: 1rem; }
 .bridge-traveller { right: 5%; bottom: 1rem; }
-.field-notes { position: relative; z-index: 2; display: grid; gap: .65rem; justify-items: start; max-width: min(35rem, 64%); }
-.speech, .instruction, .reaction { color: #172244; background: #f9fbff; border-radius: .75rem; padding: .55rem .8rem; }
+.speech, .reaction { color: #172244; background: #f9fbff; border-radius: .75rem; padding: .55rem .8rem; }
 .reaction { background: #fff0bd; font-weight: 800; }
 .reaction:empty { display: none; }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
@@ -115,8 +115,8 @@ button:hover { filter: brightness(1.07); }
     grid-area: 1 / 1; position: static; align-self: end; justify-self: end; width: 34%; height: 65%; object-fit: contain; object-position: bottom;
   }
   .keeper { justify-self: start; margin-left: 4%; width: 18%; height: 52%; }
-  .field-notes, .observatory-desk { max-width: 100%; min-width: 0; align-content: start; gap: .45rem; }
-  .bridge-scene .field-notes, .observatory-desk { grid-area: 3 / 1; overflow: auto; padding: .65rem; }
+  .bridge-stage, .observatory-desk { max-width: 100%; min-width: 0; align-content: start; gap: .45rem; }
+  .bridge-scene .bridge-stage, .observatory-desk { grid-area: 3 / 1; overflow: auto; padding: .65rem; }
   .console, .receiver-log, .observatory-desk { grid-template-columns: minmax(0, 1fr); }
   .console { padding: .55rem; gap: .45rem; }
 }
@@ -125,9 +125,9 @@ button:hover { filter: brightness(1.07); }
   .bridge-scene, .arrival-scene { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .bridge-scene::before, .arrival-scene::before, .bridge-traveller, .keeper, .observatory-traveller { grid-area: 1 / 1 / -1 / 2; }
   .place-title { grid-area: 1 / 2; }
-  .bridge-scene .field-notes, .bridge-scene .console { gap: .3rem; padding: .3rem; }
-  .bridge-scene :is(.speech, .instruction, .reaction) { padding-block: .25rem; }
-  .bridge-scene .field-notes, .observatory-desk { grid-area: 2 / 2; }
+  .bridge-scene .bridge-stage, .bridge-scene .console { gap: .3rem; padding: .3rem; }
+  .bridge-scene :is(.speech, .reaction) { padding-block: .25rem; }
+  .bridge-scene .bridge-stage, .observatory-desk { grid-area: 2 / 2; }
   .title-scene, .reward-scene { padding-right: 26%; align-content: safe center; }
   .title-copy h1 { font-size: 2.4rem; }
   .title-traveller, .reward-traveller { position: absolute; left: auto; right: 0; width: 24%; }
