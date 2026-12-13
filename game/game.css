@@ -117,6 +117,8 @@ button:hover { filter: brightness(1.07); }
   .bridge-scene, .arrival-scene { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .bridge-scene::before, .arrival-scene::before, .bridge-traveller, .keeper, .observatory-traveller { grid-area: 1 / 1 / -1 / 2; }
   .place-title { grid-area: 1 / 2; }
+  .bridge-scene .field-notes, .bridge-scene .console { gap: .3rem; padding: .3rem; }
+  .bridge-scene :is(.speech, .instruction, .reaction) { padding-block: .25rem; }
   .bridge-scene .field-notes, .observatory-desk { grid-area: 2 / 2; }
   .title-scene, .reward-scene { padding-right: 26%; align-content: safe center; }
   .title-copy h1 { font-size: 2.4rem; }
