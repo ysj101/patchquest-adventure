@@ -1,3 +1,4 @@
+@import './bridge.css';
 @import './dialogue.css';
 @import './tokens.css';
 
@@ -28,7 +29,6 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); }
 .restart-warning { flex-basis: 100%; font-weight: 800; }
 .gold { background: linear-gradient(#ffe483,#ffc42d); border: 1px solid #946205; border-bottom: 4px solid #c2840d; color: #322800; box-shadow: 0 4px 10px #14244533; }
 .secondary { color: var(--pq-ivory); background: var(--pq-navy); }
-.signal { color: #172244; background: #f1f6ff; }
 button:hover { filter: brightness(1.07); }
 .traveller { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 1; width: min(34%, 380px); bottom: 0; }
 .title-traveller { right: 5%; }
@@ -48,15 +48,6 @@ button:hover { filter: brightness(1.07); }
 .reaction { background: #fff0bd; font-weight: 800; }
 .reaction:empty { display: none; }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
-.bridge-scene .console { width: 100%; min-width: 0; }
-.signals { display: flex; flex-wrap: wrap; gap: .55rem; }
-.signal { display: inline-flex; align-items: center; gap: .5rem; }
-.switch-track { width: 2.5rem; padding: .2rem; background: #52617b; border-radius: 2rem; }
-.switch-track::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: white; }
-.signal[aria-checked=true] { background: #c7f5d5; }
-.signal[aria-checked=true] .switch-track { background: #126441; }
-.signal[aria-checked=true] .switch-track::before { margin-left: auto; }
-.bridge-scene button:disabled { cursor: default; color: #424b5e; background: #cdd4e1; border-color: #838ca0; box-shadow: none; }
 .reward-scene { display: grid; gap: .6rem; justify-items: center; align-content: center; padding: 1rem; text-align: center; background-image: url('./adventure/backgrounds/clear-stage.webp'); background-position: center 65%; }
 .reward-scene > :not(.traveller) { position: relative; z-index: 2; }
 .reward-traveller { left: 0; width: min(38%, 380px); }
@@ -119,8 +110,7 @@ button:hover { filter: brightness(1.07); }
   .bridge-scene, .arrival-scene { grid-template-columns: 46% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .bridge-scene::before, .arrival-scene::before, .bridge-traveller, .keeper, .observatory-traveller { grid-area: 1 / 1 / -1 / 2; }
   .place-title { grid-area: 1 / 2; }
-  .bridge-scene .bridge-stage, .bridge-scene .console { gap: .3rem; padding: .3rem; }
-  .bridge-scene :is(.speech, .reaction) { padding-block: .25rem; }
+  .bridge-scene .bridge-stage { gap: .3rem; padding: .3rem; }
   .bridge-scene .bridge-stage, .observatory-desk { grid-area: 2 / 2; }
   .title-scene, .reward-scene { padding-right: 26%; align-content: safe center; }
   .title-copy h1 { font-size: 2.4rem; }

@@ -52,3 +52,7 @@ export function requestScene(speaker: 'mina' | 'rio', lines: readonly [Page, ...
 export function objective(goal: string): HTMLElement {
   return element('p', 'objective', image('objects/flag.svg'), goal);
 }
+
+export function thanks(speaker: 'mina' | 'rio', words: string): HTMLElement {
+  return element('div', 'victory', portrait(speaker, 'happy'), element('p', '', element('strong', '', names[speaker]), words));
+}

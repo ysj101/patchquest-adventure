@@ -1,3 +1,4 @@
+import { thanks } from './dialogue';
 import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
@@ -76,7 +77,7 @@ function showStop(): void {
   atTitle = false;
   switch (stop) {
     case 'open':
-      display(reward('灯橋が開通した！', 'ミナ「ありがとう！ これで荷車も渡れるよ」',
+      display(reward('灯橋が開通した！', thanks('mina', 'ありがとう！ 荷車も渡れるね。'),
         '二つの条件がそろったときにだけ動く仕組みを論理積という',
         action('川の向こうへ渡る', () => move('observatory'), 'gold')));
       break;
@@ -85,7 +86,7 @@ function showStop(): void {
       display(observatory);
       break;
     case 'complete':
-      display(reward('展望灯がともった！', 'リオ「灯りを目印に船が動き出したよ！」',
+      display(reward('展望灯がともった！', element('p', 'speech', 'リオ「灯りを目印に船が動き出したよ！」'),
         realNames(),
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
