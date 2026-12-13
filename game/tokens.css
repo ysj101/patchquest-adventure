@@ -1,0 +1,50 @@
+/* PatchQuest Narrative UI: only presentation tokens, no external resources. */
+:root {
+  --pq-ink: #382a25;
+  --pq-muted: #694e3b;
+  --pq-parchment: #f5e5bd;
+  --pq-parchment-edge: #9b6e40;
+  --pq-wood: #51372c;
+  --pq-navy: #17233b;
+  --pq-navy-deep: #101a2c;
+  --pq-ivory: #fff3d6;
+  --pq-gold: #f4d88a;
+  --pq-gold-edge: #b6924e;
+  --pq-amber: #ffd469;
+  --pq-good: #246047;
+  --pq-bad: #94392f;
+  --pq-focus: #ffe483;
+  --pq-font-scene: 'DotGothic16', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --pq-font-body: 'M PLUS Rounded 1c', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --pq-font-number: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --pq-size-dialogue: clamp(1.125rem, 2vw, 1.375rem);
+  --pq-size-body: 1rem;
+  --pq-size-title: clamp(1.5rem, 3.5vw, 2.25rem);
+  --pq-line-dialogue: 1.75;
+  --pq-line-body: 1.6;
+  --pq-space: 8px;
+  --pq-hit: 44px;
+  --pq-radius: 6px;
+  --pq-portrait: clamp(72px, 12vw, 144px);
+  --pq-dialogue-max: 960px;
+  --pq-time-reveal: 20ms;
+  --pq-time-place: 220ms;
+}
+@font-face {
+  font-family: DotGothic16;
+  src: url('./adventure/world/narrative/fonts/DotGothic16-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./adventure/world/narrative/fonts/MPLUSRounded1c-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'M PLUS Rounded 1c';
+  src: url('./adventure/world/narrative/fonts/MPLUSRounded1c-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}

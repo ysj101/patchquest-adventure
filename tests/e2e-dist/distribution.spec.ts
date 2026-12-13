@@ -27,3 +27,14 @@ test('公開ページのゲームは配信元への動的な通信も遮断す�
   });
   expect(outcome).toBe('遮断');
 });
+
+test('配布物だけで見出しと本文の書体と利用条件が読める', async ({ page, request }) => {
+  await page.goto('/');
+  const loaded = await page.evaluate(async () => {
+    const fonts = ['400 24px DotGothic16', '400 16px "M PLUS Rounded 1c"', '700 16px "M PLUS Rounded 1c"'];
+    return Promise.all(fonts.map(async (font) => (await document.fonts.load(font, '灯橋＝≠')).length));
+  });
+  expect(loaded).toEqual([1, 1, 1]);
+  const license = await request.get('/assets/adventure/world/narrative/fonts/OFL.txt');
+  expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
+});
