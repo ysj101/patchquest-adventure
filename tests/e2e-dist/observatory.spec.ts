@@ -6,6 +6,8 @@ test('観測所の記録から再開し、便の札を読み、札で組んだ�
   await page.reload();
   await page.getByText('つづきから').click();
   const trial = page.getByRole('button', { name: '試運転する' });
+  await page.getByText('つづける ▼').click();
+  await page.getByText('受信台へ').click();
   await trial.click();
   await expect(page.getByText(/局が出していない合図/)).toBeVisible();
   const letter = page.locator('.letter');
