@@ -1,3 +1,4 @@
+import { objective, requestScene } from './dialogue';
 import { bridgeState, type Signals } from './bridge';
 import { action, element, image } from './dom';
 
@@ -10,18 +11,14 @@ const guidance = {
 
 export function lanternBridge(open: () => void): HTMLElement {
   const scene = element('section', 'scene bridge-scene');
-  const story = element('p', 'speech', '橋守のミナ「向こう岸で待ってる荷車のために橋を下ろしてくれる？」');
-  const direction = element('p', 'instruction', '操作の練習　橋を下ろして向こう岸へ渡る');
-  const tryBridge = action('橋を動かしてみる', () => {
-    story.replaceChildren('ミナ「電源は橋を動かす力だよ', element('br', ''), 'わたしの許可は安全を確かめた合図だよ」');
-    const panel = switchPanel(scene, open);
-    tryBridge.replaceWith(panel);
-    panel.querySelector('button')?.focus();
-  }, 'gold');
+  const stage = requestScene('mina', [
+    ['neutral', '旅人さん、ちょっといい？'],
+    ['worried', '向こう岸の荷車が待っているの。\n橋を下ろせない？'],
+  ], '橋を動かしてみる', switchPanel(scene, open));
   scene.append(element('h1', 'place-title', '灯橋の街'),
     image('characters/explorer-back.png', 'traveller bridge-traveller'),
     image('world/mina.png', 'traveller keeper', '灯りを持った橋守のミナ'),
-    element('div', 'field-notes', direction, story, tryBridge));
+    element('div', 'bridge-stage', objective('橋を渡ろう'), stage));
   return scene;
 }
 
