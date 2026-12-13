@@ -1,7 +1,7 @@
 import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
-import { mistObservatory } from './observatory';
+import { mistObservatory, realNames } from './observatory';
 import { nextOverlay, type Overlay, readOverlay } from './overlay-history';
 import { introduction, reward, roadMap, title } from './scenes';
 
@@ -86,7 +86,7 @@ function showStop(): void {
       break;
     case 'complete':
       display(reward('展望灯がともった！', 'リオ「灯りを目印に船が動き出したよ！」',
-        '署名で送り手と本文を確かめ、当番・宛先・台帳で古い便や誤配、再送を防ぐ',
+        realNames(),
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
     default:

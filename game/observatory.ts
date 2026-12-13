@@ -1,61 +1,107 @@
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
-import { materials, type Rule, simulate } from './receiver';
+import { type BoatOutcome, boatOutcome, orderCard, verdict } from './order-card';
+import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
 
-type RecordEntry = ReturnType<typeof simulate>['records'][number];
+const icons: Record<Material, string> = {
+  局のはんこと合う: 'icons/key.svg', 添えた見本と合う: 'icons/file.svg', ノートにある: 'icons/book.svg',
+  はい: 'icons/check.svg', いいえ: 'icons/close.svg', 出した夜: 'icons/clock.svg', 今夜: 'icons/clock.svg',
+  宛先: 'icons/map.svg', ここ: 'objects/flag.svg',
+};
+const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
+const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
+const comparisonNames: Record<Comparison, string> = { '＝': '同じ', '≠': 'ちがう' };
+type Side = 'left' | 'right';
 
-function selector<Value extends string>(name: string, values: readonly Value[]) {
-  const select = element('select', '', ...values.map((value) => element('option', '', value)));
-  select.setAttribute('aria-label', name);
-  return {
-    select,
-    read(): Value {
-      const value = values[select.selectedIndex];
-      if (!value) throw new Error(`${name}が選ばれていません`);
-      return value;
-    },
-  };
+function tag(material: Material): HTMLElement {
+  return element('span', 'material', image(icons[material]), material);
 }
 
-function assembly(rules: Rule[]) {
-  const left = selector('左の材料', materials);
-  const comparison = selector('比較', ['一致', '不一致'] as const);
-  const right = selector('右の材料', materials);
-  const list = element('div', 'receiver-row');
-  function refresh(): void {
-    list.replaceChildren(...rules.map((rule, index) => action(`${rule.join(' ')} を外す`, () => {
-      rules.splice(index, 1);
-      refresh();
-    })));
+function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTMLButtonElement {
+  button.append(...content);
+  return button;
+}
+
+function picker(add: (rule: Rule) => void): HTMLElement {
+  const draft: { left?: Material; right?: Material; comparison: Comparison; side: Side } = { comparison: '＝', side: 'left' };
+  const slots = { left: action('', () => { draft.side = 'left'; paint(); }, 'slot'), right: action('', () => { draft.side = 'right'; paint(); }, 'slot') };
+  const comparison = action('', () => {
+    draft.comparison = draft.comparison === '＝' ? '≠' : '＝';
+    paint();
+  }, 'slot comparison');
+  const palette = element('div', 'palette', ...materials.map((material) => labelled(action('', () => {
+    draft[draft.side] = material;
+    draft.side = draft.side === 'left' ? 'right' : 'left';
+    paint();
+  }, 'chip'), tag(material))));
+  palette.setAttribute('role', 'group');
+  palette.setAttribute('aria-label', '札');
+  const submit = action('＋ 条件を足す', () => {
+    if (draft.left && draft.right) add([draft.left, draft.comparison, draft.right]);
+  });
+  function paint(): void {
+    for (const side of ['left', 'right'] as const) {
+      const material = draft[side];
+      slots[side].replaceChildren(material ? tag(material) : '？');
+      slots[side].setAttribute('aria-label', `${side === 'left' ? '左' : '右'}の札 ${material ?? 'まだ選んでいない'}`);
+      slots[side].setAttribute('aria-pressed', String(draft.side === side));
+    }
+    comparison.textContent = draft.comparison;
+    comparison.setAttribute('aria-label', `比べ方 ${comparisonNames[draft.comparison]}`);
+    submit.disabled = !(draft.left && draft.right);
   }
-  const add = action('条件を追加', () => {
-    rules.push([left.read(), comparison.read(), right.read()]);
+  paint();
+  return element('div', 'picker', element('div', 'receiver-row', slots.left, comparison, slots.right), palette, submit);
+}
+
+function assembly(rules: Rule[]): HTMLElement {
+  const list = element('ol', 'rules');
+  function refresh(): void {
+    list.replaceChildren(...rules.map((rule, index) => {
+      const remove = action('外す', () => {
+        rules.splice(index, 1);
+        refresh();
+      }, 'remove');
+      remove.setAttribute('aria-label', `${rule.join(' ')} を外す`);
+      return element('li', 'rule', tag(rule[0]), element('span', 'mark', rule[1]), tag(rule[2]), remove);
+    }));
+  }
+  const add = picker((rule) => {
+    rules.push(rule);
     refresh();
   });
-  return element('div', 'console', '受信台 すべての条件が合うと受け取り、番号を台帳に記す',
-    element('div', 'receiver-row', left.select, comparison.select, right.select, add), list);
+  return element('div', 'console', element('h2', 'console-title', '受信台'),
+    element('p', '', '条件が全部合う便だけ受け取る'), list, add);
 }
 
-function describe({ order, evidence, before, blocked }: RecordEntry) {
-  const answer = (valid: boolean) => valid ? 'はい' : 'いいえ';
-  return element('div', 'speech',
-    element('p', '', `第${order.number}号 ${order.command} 宛先：${order.destination} 発行当番：${order.issued}`),
-    element('p', '', `現在地：${evidence.現在地} 今の当番：${evidence.今の当番} 受信前の台帳：${before.join('、') || '空'}`),
-    element('p', '', `署名は局の鍵で有効：${answer(order.trusted)} 添付鍵で有効：${answer(order.attached)}`),
-    element('strong', '', blocked ? `拒否 満たさない条件：${blocked.join(' ')}` : '受理して台帳に記録'));
+function letterCard(record: ReceiptRecord, position: number): HTMLElement {
+  const lines = orderCard(record).map(({ material, value }) =>
+    element('div', 'card-line', element('dt', '', tag(material)), element('dd', '', value)));
+  return element('article', 'letter',
+    element('h3', '', `${position}便 ${record.order.number}番 ${record.order.command}`),
+    element('dl', 'card-lines', ...lines), element('p', 'verdict', verdict(record)));
 }
 
-function report(records: RecordEntry[], failure: RecordEntry) {
-  const detail = element('div', '', describe(failure));
-  const choices = records.map((record, index) => action(`${index + 1}便`, () => {
-    detail.replaceChildren(describe(record));
-    choices.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
-  }));
-  choices.forEach((button, position) => button.setAttribute('aria-pressed', String(records[position] === failure)));
-  const problem = failure.order.incident ?? '必要な合図が届かず船が待っている！';
+function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
+  const card = element('div', '');
+  const boats = records.map((record, index) => {
+    const outcome = boatOutcome(record, failure);
+    const boat = labelled(action('', () => { open(record, index); }, `boat ${outcomeClass[outcome]}`),
+      image(outcomeIcons[outcome]), `${index + 1}便`);
+    boat.setAttribute('aria-label', `${index + 1}便 ${outcome}`);
+    boat.style.setProperty('--order', String(index));
+    return boat;
+  });
+  function open(record: ReceiptRecord, index: number): void {
+    card.replaceChildren(letterCard(record, index + 1));
+    boats.forEach((boat, position) => boat.setAttribute('aria-pressed', String(position === index)));
+  }
+  const failed = records.indexOf(failure);
+  open(failure, failed);
+  const problem = failure.order.incident ?? '正しい合図が止められて、船が待っている！';
   return element('section', 'receiver-log',
-    element('p', 'reaction', `${records.indexOf(failure) + 1}便目 ${problem}`),
-    element('div', 'receiver-row', '前回の受信記録', ...choices), detail);
+    element('p', 'reaction', image('icons/alert.svg'), `${failed + 1}便 ${problem}`),
+    element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
 function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
@@ -74,8 +120,14 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
     results.replaceChildren(report(records, failure));
     results.scrollIntoView({ block: 'nearest' });
   }, 'gold');
-  desk.append(element('p', 'speech', '本編 リオ「展望灯が乱れて船が止まった！', element('br', ''),
-    '必要な点灯指令だけを一度ずつ届けて」'), results, board, trial);
+  desk.append(element('p', 'speech', element('span', 'chapter', '本編'), 'リオ「展望灯が乱れて、船が止まっちゃった！', element('br', ''),
+    '正しい合図だけを、1回ずつ届けて」'), results, board, trial);
+}
+
+export function realNames(): HTMLElement {
+  const pairs = [['局のはんこ', '電子署名'], ['出した夜', '有効期限'], ['宛先', '宛先の確認'], ['使ったノート', '再送の防止']];
+  return element('dl', 'real-names', ...pairs.map(([story = '', real = '']) =>
+    element('div', '', element('dt', '', story), element('dd', '', real))));
 }
 
 export function mistObservatory(restore: () => void): HTMLElement {

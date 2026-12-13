@@ -53,12 +53,12 @@ function mapStop(name: string, status: string, location: string): HTMLLIElement 
   return element('li', `map-point ${location}`, image('objects/flag.svg'), element('strong', '', name), element('small', '', status));
 }
 
-export function reward(heading: string, message: string, lesson: string, next: HTMLButtonElement, location = ''): HTMLElement {
+export function reward(heading: string, message: string, lesson: Node | string, next: HTMLButtonElement, location = ''): HTMLElement {
   return element('section', `scene reward-scene ${location}`,
     image('characters/explorer-celebrate.png', 'traveller reward-traveller'),
     image('objects/chest-open.svg', 'open-chest'), element('h1', 'ribbon', heading),
     element('p', 'speech victory-speech', message),
-    element('p', 'lesson', lesson), next);
+    element('div', 'lesson', lesson), next);
 }
 
 export function introduction(enter: () => void): HTMLElement {
