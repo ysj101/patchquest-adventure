@@ -3,7 +3,6 @@ import { prop, trialButton } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
 import { letterCard, pictures } from './letter';
-import { prop } from './tools';
 import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
 
