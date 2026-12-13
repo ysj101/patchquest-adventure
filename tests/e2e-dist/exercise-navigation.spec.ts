@@ -40,15 +40,18 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await page.getByRole('button', { name: '灯橋の街へ戻る' }).click();
   await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '川の向こうへ渡る' }).click();
-  await trial.click();
-  await expect(page.getByText(/局が出していない合図/)).toBeVisible();
-  const cards = page.getByRole('group', { name: '札' });
-  for (const [left, right] of [['局のはんこと合う', 'はい'], ['出した夜', '今夜'],
-    ['宛先', 'ここ'], ['ノートにある', 'いいえ']] as const) {
-    await cards.getByRole('button', { name: left, exact: true }).click();
-    await cards.getByRole('button', { name: right, exact: true }).click();
-    await page.getByRole('button', { name: '＋ 条件を足す' }).click();
-    await trial.click();
+  const send = page.getByRole('button', { name: '船を通す' });
+  await send.click();
+  await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();
+  const post = page.getByRole('group', { name: '見張り番' });
+  for (const [guard, symptom] of [['はんこを見る', /消えたはずの灯り/], ['日付を見る', /知らない合図/],
+    ['宛先を見る', /行ったり来たり/], ['番号を書く', undefined]] as const) {
+    await post.getByRole('button', { name: guard }).click();
+    await send.click();
+    if (symptom) {
+      await send.click();
+      await expect(page.getByText(symptom)).toBeVisible();
+    }
   }
   await expect(page.getByText('電子署名')).toBeVisible();
   await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();

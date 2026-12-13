@@ -1,20 +1,20 @@
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
-import { type BoatOutcome, boatOutcome, orderCard, verdict } from './order-card';
-import { type Comparison, type Material, materials, type ReceiptRecord, type Rule, simulate } from './receiver';
+import { type BoatOutcome, boatOutcome, type LetterItem, orderCard, verdict } from './order-card';
+import { type Guard, guards, nights, type ReceiptRecord, simulate } from './receiver';
 
-const icons: Record<Material, string> = {
-  局のはんこと合う: 'icons/key.svg', 添えた見本と合う: 'icons/file.svg', ノートにある: 'icons/book.svg',
-  はい: 'icons/check.svg', いいえ: 'icons/close.svg', 出した夜: 'icons/clock.svg', 今夜: 'icons/clock.svg',
-  宛先: 'icons/map.svg', ここ: 'objects/flag.svg',
+const guardIcons: Record<Guard, string> = {
+  はんこを見る: 'icons/key.svg', 見本を見る: 'icons/file.svg', 日付を見る: 'icons/clock.svg',
+  宛先を見る: 'icons/map.svg', 番号を書く: 'icons/book.svg',
+};
+const itemIcons: Record<LetterItem, string> = {
+  はんこ: 'icons/key.svg', 見本: 'icons/file.svg', 日付: 'icons/clock.svg', 宛先: 'icons/map.svg', 番号: 'icons/book.svg',
 };
 const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
-const comparisonNames: Record<Comparison, string> = { '＝': '同じ', '≠': 'ちがう' };
-type Side = 'left' | 'right';
 
-function tag(material: Material): HTMLElement {
-  return element('span', 'material', image(icons[material]), material);
+function tag(icon: string, label: string): HTMLElement {
+  return element('span', 'material', image(icon), label);
 }
 
 function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTMLButtonElement {
@@ -22,110 +22,95 @@ function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTM
   return button;
 }
 
-function picker(add: (rule: Rule) => void): HTMLElement {
-  const draft: { left?: Material; right?: Material; comparison: Comparison; side: Side } = { comparison: '＝', side: 'left' };
-  const slots = { left: action('', () => { draft.side = 'left'; paint(); }, 'slot'), right: action('', () => { draft.side = 'right'; paint(); }, 'slot') };
-  const comparison = action('', () => {
-    draft.comparison = draft.comparison === '＝' ? '≠' : '＝';
+function guardButton(guard: Guard, placed: Set<Guard>): HTMLButtonElement {
+  const button = labelled(action('', toggle, 'chip guard'), tag(guardIcons[guard], guard));
+  function toggle(): void {
+    if (placed.has(guard)) placed.delete(guard);
+    else placed.add(guard);
     paint();
-  }, 'slot comparison');
-  const palette = element('div', 'palette', ...materials.map((material) => labelled(action('', () => {
-    draft[draft.side] = material;
-    draft.side = draft.side === 'left' ? 'right' : 'left';
-    paint();
-  }, 'chip'), tag(material))));
-  palette.setAttribute('role', 'group');
-  palette.setAttribute('aria-label', '札');
-  const submit = action('＋ 条件を足す', () => {
-    if (draft.left && draft.right) add([draft.left, draft.comparison, draft.right]);
-  });
+  }
   function paint(): void {
-    for (const side of ['left', 'right'] as const) {
-      const material = draft[side];
-      slots[side].replaceChildren(material ? tag(material) : '？');
-      slots[side].setAttribute('aria-label', `${side === 'left' ? '左' : '右'}の札 ${material ?? 'まだ選んでいない'}`);
-      slots[side].setAttribute('aria-pressed', String(draft.side === side));
-    }
-    comparison.textContent = draft.comparison;
-    comparison.setAttribute('aria-label', `比べ方 ${comparisonNames[draft.comparison]}`);
-    submit.disabled = !(draft.left && draft.right);
+    button.setAttribute('aria-pressed', String(placed.has(guard)));
   }
   paint();
-  return element('div', 'picker', element('div', 'receiver-row', slots.left, comparison, slots.right), palette, submit);
+  return button;
 }
 
-function assembly(rules: Rule[]): HTMLElement {
-  const list = element('ol', 'rules');
-  function refresh(): void {
-    list.replaceChildren(...rules.map((rule, index) => {
-      const remove = action('外す', () => {
-        rules.splice(index, 1);
-        refresh();
-      }, 'remove');
-      remove.setAttribute('aria-label', `${rule.join(' ')} を外す`);
-      return element('li', 'rule', tag(rule[0]), element('span', 'mark', rule[1]), tag(rule[2]), remove);
-    }));
-  }
-  const add = picker((rule) => {
-    rules.push(rule);
-    refresh();
-  });
-  return element('div', 'console', element('h2', 'console-title', '受信台'),
-    element('p', '', '条件が全部合う便だけ受け取る'), list, add);
+function guardPost(placed: Set<Guard>): HTMLElement {
+  const palette = element('div', 'palette', ...guards.map((guard) => guardButton(guard, placed)));
+  palette.setAttribute('role', 'group');
+  palette.setAttribute('aria-label', '見張り番');
+  return element('div', 'console', element('h2', 'console-title', '見張り番'), palette);
 }
 
-function letterCard(record: ReceiptRecord, position: number): HTMLElement {
-  const lines = orderCard(record).map(({ material, value }) =>
-    element('div', 'card-line', element('dt', '', tag(material)), element('dd', '', value)));
-  return element('article', 'letter',
-    element('h3', '', `${position}便 ${record.order.number}番 ${record.order.command}`),
+function letterCard(record: ReceiptRecord, position: number, shift: number): HTMLElement {
+  const lines = orderCard(record, shift).map(({ item, value }) =>
+    element('div', 'card-line', element('dt', '', tag(itemIcons[item], item)), element('dd', '', value)));
+  return element('article', 'letter', element('h3', '', `${position}便の手紙`),
     element('dl', 'card-lines', ...lines), element('p', 'verdict', verdict(record)));
 }
 
-function report(records: ReceiptRecord[], failure: ReceiptRecord): HTMLElement {
+function headline(records: ReceiptRecord[], failure: ReceiptRecord | undefined): HTMLElement {
+  if (!failure) return element('p', 'reaction', image('icons/check.svg'), 'あやしい船を止めて、正しい船が着いた！');
+  const problem = failure.order.symptom ?? '正しい船まで止まって、灯りがつかない！';
+  return element('p', 'reaction', image('icons/alert.svg'), `${records.indexOf(failure) + 1}便 ${problem}`);
+}
+
+function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, shift: number): HTMLElement {
   const card = element('div', '');
   const boats = records.map((record, index) => {
     const outcome = boatOutcome(record, failure);
-    const boat = labelled(action('', () => { open(record, index); }, `boat ${outcomeClass[outcome]}`),
+    const boat = labelled(action('', () => { open(index); }, `boat ${outcomeClass[outcome]}`),
       image(outcomeIcons[outcome]), `${index + 1}便`);
     boat.setAttribute('aria-label', `${index + 1}便 ${outcome}`);
     boat.style.setProperty('--order', String(index));
     return boat;
   });
-  function open(record: ReceiptRecord, index: number): void {
-    card.replaceChildren(letterCard(record, index + 1));
+  function open(index: number): void {
+    const record = records[index];
+    if (!record) throw new RangeError(`便の番号が範囲外です：${index}`);
+    card.replaceChildren(letterCard(record, index + 1, shift));
     boats.forEach((boat, position) => boat.setAttribute('aria-pressed', String(position === index)));
   }
-  const failed = records.indexOf(failure);
-  open(failure, failed);
-  const problem = failure.order.incident ?? '正しい合図が止められて、船が待っている！';
-  return element('section', 'receiver-log',
-    element('p', 'reaction', image('icons/alert.svg'), `${failed + 1}便 ${problem}`),
+  open(failure ? records.indexOf(failure) : 0);
+  return element('section', 'receiver-log', headline(records, failure),
     element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
+function nightName(night: number): string {
+  const plan = nights[night];
+  if (!plan) throw new RangeError(`夜の番号が範囲外です：${night}`);
+  return plan.name;
+}
+
 function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
-  const rules: Rule[] = [];
+  const placed = new Set<Guard>();
+  const progress = { night: 0 };
+  const speech = element('p', 'speech');
+  const tell = (...lines: string[]) => speech.replaceChildren(element('span', 'chapter', '本編'),
+    element('span', 'chapter', nightName(progress.night)), ...lines.flatMap((line, index) => index ? [element('br', ''), line] : [line]));
   const results = element('div', '');
   results.setAttribute('role', 'status');
-  const board = assembly(rules);
-  board.hidden = true;
-  const trial = action('試運転する', () => {
-    const { records, failure } = simulate(incident, rules);
-    if (!failure) {
+  const send = action('船を通す', () => {
+    const { records, failure } = simulate(incident, progress.night, placed);
+    if (!failure && progress.night === nights.length - 1) {
       restore();
       return;
     }
-    board.hidden = false;
-    results.replaceChildren(report(records, failure));
+    if (!failure) {
+      const cleared = nightName(progress.night);
+      progress.night += 1;
+      tell(`リオ「${cleared}は灯りがともった！`, '次の夜も、船を通してみて」');
+    }
+    results.replaceChildren(report(records, failure, incident.shift));
     results.scrollIntoView({ block: 'nearest' });
   }, 'gold');
-  desk.append(element('p', 'speech', element('span', 'chapter', '本編'), 'リオ「展望灯が乱れて、船が止まっちゃった！', element('br', ''),
-    '正しい合図だけを、1回ずつ届けて」'), results, board, trial);
+  tell('リオ「霧の中を、合図の船が来るよ！', '見張り番を置いて、船を通してみて」');
+  desk.append(speech, guardPost(placed), send, results);
 }
 
 export function realNames(): HTMLElement {
-  const pairs = [['局のはんこ', '電子署名'], ['出した夜', '有効期限'], ['宛先', '宛先の確認'], ['使ったノート', '再送の防止']];
+  const pairs = [['はんこ', '電子署名'], ['日付', '有効期限'], ['宛先', '宛先の確認'], ['番号', '再送の防止']];
   return element('dl', 'real-names', ...pairs.map(([story = '', real = '']) =>
     element('div', '', element('dt', '', story), element('dd', '', real))));
 }

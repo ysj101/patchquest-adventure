@@ -1,30 +1,31 @@
 const algorithm = { name: 'ECDSA', hash: 'SHA-256' };
 
+export type Trouble = '偽物' | '前の夜' | 'よそ宛' | '二度目';
+
 function keyPair(): Promise<CryptoKeyPair> {
   return crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
 }
 
 async function issue(authority: CryptoKeyPair, stranger: CryptoKeyPair, shift: number, first: number) {
   async function sign(number: number, options: {
-    signer?: CryptoKeyPair; destination?: string; issued?: number; altered?: boolean; incident?: string;
+    signer?: CryptoKeyPair; destination?: string; issued?: number; trouble?: Trouble; symptom?: string;
   } = {}) {
-    const { signer = authority, destination = '霧の観測所', issued = shift, altered, incident } = options;
-    const encode = (command: string) => new TextEncoder().encode(JSON.stringify([number, issued, destination, command]));
-    const command = '点灯';
-    const signature = await crypto.subtle.sign(algorithm, signer.privateKey, encode(altered ? '消灯' : command));
-    const verify = (key: CryptoKey) => crypto.subtle.verify(algorithm, key, signature, encode(command));
+    const { signer = authority, destination = '霧の観測所', issued = shift, trouble, symptom } = options;
+    const message = new TextEncoder().encode(JSON.stringify([number, issued, destination, '点灯']));
+    const signature = await crypto.subtle.sign(algorithm, signer.privateKey, message);
+    const sample = signer === authority ? undefined : signer.publicKey;
     return {
-      number, issued, destination, command, incident,
-      trusted: await verify(authority.publicKey), attached: await verify(signer.publicKey),
+      number, issued, destination, trouble, symptom,
+      trusted: await crypto.subtle.verify(algorithm, authority.publicKey, signature, message),
+      sampled: sample ? await crypto.subtle.verify(algorithm, sample, signature, message) : false,
     };
   }
   const valid = await sign(first);
   return [
-    await sign(first, { signer: stranger, incident: '局が出していない合図で、船が動いた！' }),
-    await sign(first + 1, { altered: true, incident: '局は「消灯」と書いたのに、灯りがついた！' }),
-    await sign(first + 2, { issued: shift - 1, incident: '前の夜の合図で、灯りがついた！' }),
-    await sign(first + 3, { destination: '灯橋', incident: '灯橋あての合図で、展望灯がついた！' }),
-    valid, { ...valid, incident: '同じ合図が2回届いて、船が引き返した！' }, await sign(first + 4),
+    await sign(first, { signer: stranger, trouble: '偽物', symptom: 'だれも頼んでいないのに、船が動いた！' }),
+    await sign(first + 1, { issued: shift - 1, trouble: '前の夜', symptom: '消えたはずの灯りが、また点いた！' }),
+    await sign(first + 2, { destination: '灯橋', trouble: 'よそ宛', symptom: '展望灯が、知らない合図で点いた！' }),
+    valid, { ...valid, trouble: '二度目' as const, symptom: '船が行ったり来たりしている！' }, await sign(first + 3),
   ];
 }
 

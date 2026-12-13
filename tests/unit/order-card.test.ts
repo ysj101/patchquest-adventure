@@ -1,44 +1,38 @@
 import { expect, it } from 'vitest';
 import { generateIncident } from '../../game/incident';
 import { boatOutcome, orderCard, verdict } from '../../game/order-card';
-import { type Rule, simulate } from '../../game/receiver';
+import { simulate } from '../../game/receiver';
 
-const solution: Rule[] = [
-  ['局のはんこと合う', '＝', 'はい'], ['出した夜', '＝', '今夜'],
-  ['宛先', '＝', 'ここ'], ['ノートにある', '＝', 'いいえ'],
-];
+const lastNight = 3;
 
-it('当番が変わっても、便の札は出した夜を今夜か前の夜で示し、大きな当番の数を出さない', async () => {
+it('当番が変わっても、手紙は日付を当番の数ではなく今夜か前の夜で示す', async () => {
   for (const shift of [1, 2, 65536]) {
-    const { records } = simulate(await generateIncident(shift, 7), solution);
-    const cards = records.map(orderCard);
-    expect(cards.map((lines) => lines.find(({ material }) => material === '出した夜')?.value))
-      .toEqual(['今夜', '今夜', '前の夜', '今夜', '今夜', '今夜', '今夜']);
-    expect(cards.flat().some(({ value }) => value.includes(String(shift)))).toBe(false);
+    const { records } = simulate(await generateIncident(shift, 7), lastNight, new Set());
+    const cards = records.map((record) => orderCard(record, shift));
+    expect(cards.map((lines) => lines.find(({ item }) => item === '日付')?.value))
+      .toEqual(['今夜', '前の夜', '今夜', '今夜', '今夜', '今夜']);
   }
 });
 
-it('便の札は、はんこと見本の照合、宛先、受け取る前のノートを示す', async () => {
-  const { records } = simulate(await generateIncident(9, 40), solution);
-  const value = (index: number, material: string) =>
-    records[index] && orderCard(records[index]).find((line) => line.material === material)?.value;
-  expect([value(0, '局のはんこと合う'), value(0, '添えた見本と合う')]).toEqual(['いいえ', 'はい']);
-  expect([value(1, '局のはんこと合う'), value(1, '添えた見本と合う')]).toEqual(['いいえ', 'いいえ']);
-  expect(value(3, '宛先')).toBe('灯橋');
-  expect([value(4, 'ノートにある'), value(5, 'ノートにある')]).toEqual(['いいえ', 'はい']);
+it('手紙は、はんこ・見本・宛先・番号を示し、見本を添えるのは偽物だけ', async () => {
+  const { records } = simulate(await generateIncident(9, 40), lastNight, new Set());
+  const values = records.map((record) => orderCard(record, 9).map(({ value }) => value));
+  expect(values).toEqual([
+    ['合わない', 'あり', '今夜', '霧の観測所', '40番'],
+    ['局のと合う', 'なし', '前の夜', '霧の観測所', '41番'],
+    ['局のと合う', 'なし', '今夜', '灯橋', '42番'],
+    ['局のと合う', 'なし', '今夜', '霧の観測所', '40番'],
+    ['局のと合う', 'なし', '今夜', '霧の観測所', '40番'],
+    ['局のと合う', 'なし', '今夜', '霧の観測所', '43番'],
+  ]);
 });
 
-it('事故の便、止めた便、受け取った便を分け、止めた条件か受け取ったことを示す', async () => {
+it('事故の便、止めた便、受け取った便を分け、止めた番か受け取ったことを示す', async () => {
   const incident = await generateIncident(3, 100);
-  const open = simulate(incident, []);
-  expect(open.records.map((record) => boatOutcome(record, open.failure)))
-    .toEqual(['事故', '受け取った', '受け取った', '受け取った', '受け取った', '受け取った', '受け取った']);
-  const partial = simulate(incident, solution.slice(0, 1));
-  expect(partial.records.map((record) => boatOutcome(record, partial.failure)))
-    .toEqual(['止めた', '止めた', '事故', '受け取った', '受け取った', '受け取った', '受け取った']);
-  expect(partial.records.slice(0, 3).map(verdict))
-    .toEqual(['止めた条件：局のはんこと合う ＝ はい', '止めた条件：局のはんこと合う ＝ はい', '受け取って、ノートに番号を書いた']);
-  const solved = simulate(incident, solution);
-  expect(solved.records.map((record) => boatOutcome(record, solved.failure)))
-    .toEqual(['止めた', '止めた', '止めた', '止めた', '受け取った', '止めた', '受け取った']);
+  const open = simulate(incident, 0, new Set());
+  expect(open.records.map((record) => boatOutcome(record, open.failure))).toEqual(['事故', '受け取った', '受け取った']);
+  const strict = simulate(incident, 0, new Set(['はんこを見る', '見本を見る']));
+  expect(strict.records.map((record) => boatOutcome(record, strict.failure))).toEqual(['止めた', '事故', '止めた']);
+  expect(strict.records.map(verdict)).toEqual(['「はんこを見る」番が止めた', '「見本を見る」番が止めた', '「見本を見る」番が止めた']);
+  expect(open.records.map(verdict)).toEqual(['受け取った', '受け取った', '受け取った']);
 });

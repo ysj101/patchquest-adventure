@@ -1,29 +1,36 @@
-import type { Incident } from './incident';
+import type { Incident, Trouble } from './incident';
 
-export const materials = ['局のはんこと合う', '添えた見本と合う', 'ノートにある', 'はい', 'いいえ', '出した夜', '今夜', '宛先', 'ここ'] as const;
-export type Material = typeof materials[number];
-export type Comparison = '＝' | '≠';
-export type Rule = readonly [Material, Comparison, Material];
+export const guards = ['はんこを見る', '見本を見る', '日付を見る', '宛先を見る', '番号を書く'] as const;
+export type Guard = typeof guards[number];
+type Order = Incident['orders'][number];
 
-function inspect(order: Incident['orders'][number], shift: number, ledger: Set<number>) {
-  return {
-    局のはんこと合う: order.trusted, 添えた見本と合う: order.attached,
-    ノートにある: ledger.has(order.number), はい: true, いいえ: false,
-    出した夜: order.issued, 今夜: shift, 宛先: order.destination, ここ: '霧の観測所',
-  };
+export const nights = [
+  { name: '一夜目', trouble: '偽物' }, { name: '二夜目', trouble: '前の夜' },
+  { name: '三夜目', trouble: 'よそ宛' }, { name: '四夜目', trouble: '二度目' },
+] as const satisfies readonly { name: string; trouble: Trouble }[];
+
+const stops: Record<Guard, (order: Order, shift: number, received: ReadonlySet<number>) => boolean> = {
+  はんこを見る: (order) => !order.trusted,
+  見本を見る: (order) => !order.sampled,
+  日付を見る: (order, shift) => order.issued !== shift,
+  宛先を見る: (order) => order.destination !== '霧の観測所',
+  番号を書く: (order, _, received) => received.has(order.number),
+};
+
+function nightOrders({ orders }: Incident, night: number): Order[] {
+  if (!Number.isInteger(night) || night < 0 || night >= nights.length) throw new RangeError(`夜の番号が範囲外です：${night}`);
+  const troubles: readonly Trouble[] = nights.slice(0, night + 1).map(({ trouble }) => trouble);
+  return orders.filter(({ trouble }) => !trouble || troubles.includes(trouble));
 }
 
-export function simulate({ orders, shift }: Incident, rules: readonly Rule[]) {
-  const ledger = new Set<number>();
-  const records = orders.map((order) => {
-    const evidence = inspect(order, shift, ledger);
-    const blocked = rules.find(([left, comparison, right]) =>
-      (evidence[left] === evidence[right]) !== (comparison === '＝'));
-    const before = [...ledger];
-    if (!blocked) ledger.add(order.number);
-    return { order, evidence, before, blocked };
+export function simulate(incident: Incident, night: number, placed: ReadonlySet<Guard>) {
+  const received = new Set<number>();
+  const records = nightOrders(incident, night).map((order) => {
+    const blockedBy = guards.find((guard) => placed.has(guard) && stops[guard](order, incident.shift, received));
+    if (!blockedBy) received.add(order.number);
+    return { order, blockedBy };
   });
-  const failure = records.find(({ order, blocked }) => Boolean(order.incident) !== Boolean(blocked));
+  const failure = records.find(({ order, blockedBy }) => Boolean(order.trouble) !== Boolean(blockedBy));
   return { records, failure };
 }
 
