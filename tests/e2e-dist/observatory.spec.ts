@@ -5,6 +5,8 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await page.evaluate(() => { localStorage.setItem('patchquest-lantern-journey', 'observatory'); });
   await page.reload();
   await page.getByText('つづきから').click();
+  await page.getByText('つづける ▼').click();
+  await page.getByText('見張り台へ').click();
   await expect(page.getByText('試運転')).toHaveCount(0);
   await expect(page.getByText('条件')).toHaveCount(0);
   const send = page.getByRole('button', { name: '船を通す' });
@@ -26,6 +28,6 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await post.getByRole('button', { name: '見本を見る' }).click();
   await expect(post.getByRole('button', { name: '見本を見る' })).toHaveAttribute('aria-pressed', 'false');
   await send.click();
-  await expect(page.getByText(/一夜目は灯りがともった/)).toBeVisible();
-  await expect(page.getByText('二夜目', { exact: true })).toBeVisible();
+  await expect(page.getByText(/一夜目は、あやしい船を止めて/)).toBeVisible();
+  await expect(page.getByText('二夜目：展望灯は消えている')).toBeVisible();
 });

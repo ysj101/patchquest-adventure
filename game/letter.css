@@ -1,0 +1,15 @@
+.parchment {
+  color: var(--pq-ink); background: var(--pq-parchment) url('./adventure/world/narrative/textures/parchment.png');
+  border: 2px solid var(--pq-parchment-edge); border-radius: 4px;
+  padding: clamp(12px, 1.5vw, 22px); box-shadow: inset 0 0 0 3px #e3c98e, 0 5px 18px #101a2c7a;
+}
+.letter { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.paper-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #b89a65; padding-bottom: 6px; }
+.paper-head h3 { font-size: 1.25rem; margin: 0; }
+.paper-head strong { margin-left: auto; padding: 3px 10px; background: #e8cb94; border: 1px solid var(--pq-parchment-edge); }
+.card-lines, .card-line dd { margin: 0; }
+.card-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border-bottom: 1px dashed #ba955b; padding: 4px 0; }
+.card-line dt { display: flex; align-items: center; gap: 8px; }
+.card-line .prop { width: 32px; height: 32px; }
+.card-line dd { margin-left: auto; font-weight: 700; }
+.verdict { border-left: 3px solid var(--pq-muted); background: #ecd5af; padding: 6px 10px; }

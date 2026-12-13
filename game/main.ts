@@ -1,3 +1,4 @@
+import { prop } from './tools';
 import { thanks } from './dialogue';
 import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
@@ -86,7 +87,7 @@ function showStop(): void {
       display(observatory);
       break;
     case 'complete':
-      display(reward('展望灯がともった！', element('p', 'speech', 'リオ「灯りを目印に船が動き出したよ！」'),
+      display(reward('展望灯がともった！', element('div', 'restored', prop('lantern-on'), thanks('rio', '灯りを目印に船が動き出したよ！')),
         realNames(),
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;

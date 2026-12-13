@@ -42,6 +42,8 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await page.getByRole('button', { name: '灯橋の街へ戻る' }).click();
   await expect(page.getByRole('heading', { name: '灯橋が開通した！' })).toBeVisible();
   await page.getByRole('button', { name: '川の向こうへ渡る' }).click();
+  await page.getByText('つづける ▼').click();
+  await page.getByText('見張り台へ').click();
   const send = page.getByRole('button', { name: '船を通す' });
   await send.click();
   await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();

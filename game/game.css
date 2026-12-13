@@ -1,3 +1,4 @@
+@import './letter.css';
 @import './bridge.css';
 @import './dialogue.css';
 @import './tokens.css';
@@ -44,8 +45,8 @@ button:hover { filter: brightness(1.07); }
 .bridge-down::before { opacity: 1; }
 .keeper { width: clamp(70px, 12%, 160px); right: 28%; bottom: 1rem; }
 .bridge-traveller { right: 5%; bottom: 1rem; }
-.speech, .reaction { color: #172244; background: #f9fbff; border-radius: .75rem; padding: .55rem .8rem; }
-.reaction { background: #fff0bd; font-weight: 800; }
+.notice { color: var(--pq-ivory); background: var(--pq-navy); padding: .8rem; }
+.reaction { color: var(--pq-ink); padding: .55rem .8rem; background: #fff0bd; font-weight: 800; }
 .reaction:empty { display: none; }
 .console { background: #202e4cf7; color: white; border: 1px solid #66799b; border-radius: .8rem; display: grid; gap: .75rem; padding: .75rem; max-width: 100%; }
 .reward-scene { display: grid; gap: .6rem; justify-items: center; align-content: center; padding: 1rem; text-align: center; background-image: url('./adventure/backgrounds/clear-stage.webp'); background-position: center 65%; }
@@ -60,7 +61,7 @@ button:hover { filter: brightness(1.07); }
 .map-point { display: grid; justify-items: center; align-content: center; min-width: 120px; padding: .6rem; border-radius: .65rem; background: var(--pq-parchment); color: var(--pq-ink); border: 3px double var(--pq-parchment-edge); }
 .map-point img { width: 35px; height: 44px; }
 .map-return { justify-self: end; }
-.arrival-scene { background-image: url('./adventure/world/observatory.jpg'); background-position: center; padding: 5rem 1rem 1rem; }
+.arrival-scene { display: grid; align-items: end; background-image: url('./adventure/world/observatory.jpg'); background-position: center; padding: 5rem 1rem 1rem; }
 .observatory-lit { background-image: url('./adventure/world/observatory-lit.jpg'); background-position: 60% center; }
 .observatory-lit > :not(.traveller) { margin-right: min(22vw, 260px); }
 .storage-notice { margin: 0 auto; max-width: 1000px; padding-inline: 1rem; }
@@ -68,7 +69,6 @@ button:hover { filter: brightness(1.07); }
 @keyframes arrive { from { transform: translateY(.8rem); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-.observatory-desk { display: grid; position: relative; z-index: 2; gap: .6rem; max-width: min(40rem, 74%); }
 .observatory-traveller { right: 1%; }
 .receiver-log { display: grid; gap: .5rem; }
 
@@ -118,7 +118,6 @@ button:hover { filter: brightness(1.07); }
   .open-chest { width: 4rem; }
 }
 
-.chapter { display: inline-block; margin-right: .4rem; padding: 0 .45rem; border-radius: .4rem; background: #202e4c; color: white; font-size: .85rem; }
 .material { display: inline-flex; align-items: center; gap: .3rem; }
 .material img, .boat img, .receiver-log .reaction img { width: 1.25rem; height: 1.25rem; flex: none; }
 .receiver-log .reaction { display: flex; align-items: center; gap: .4rem; }
@@ -129,18 +128,25 @@ button:hover { filter: brightness(1.07); }
 .boat.accident { background: #ffd2c2; border-color: #b23a1f; }
 .boat[aria-pressed=true] { outline: 3px solid #ffe483; outline-offset: 1px; }
 @keyframes sail { from { transform: translateX(-1.2rem); opacity: 0; } to { transform: none; opacity: 1; } }
-.letter { display: grid; gap: .45rem; padding: .7rem .9rem; border-radius: .85rem; background: #fff3d4; color: #172244; box-shadow: 0 4px 15px #1924415c; }
-.letter h3 { margin: 0; font-size: 1.05rem; }
-.card-lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .3rem .9rem; margin: 0; }
-.card-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding-bottom: .15rem; border-bottom: 1px dashed #d9b977; }
-.card-line dd { margin: 0; font-weight: 800; }
-.verdict { font-weight: 800; }
 .console-title { margin: 0; font-size: 1.1rem; }
 .palette { display: flex; flex-wrap: wrap; gap: .3rem; }
 .chip { min-height: 44px; padding: .3rem .55rem; color: #172244; background: #e3ecff; }
+.guard .prop { width: 32px; height: 32px; }
 .guard[aria-pressed=true] { background: #ffe483; box-shadow: inset 0 0 0 2px #a8701d; }
 .guard[aria-pressed=true]::after { content: '見張り中' / ''; margin-left: .35rem; font-size: .8rem; font-weight: 800; }
 .real-names { display: grid; gap: .2rem; margin: 0; text-align: left; }
 .real-names div { display: flex; gap: .5rem; }
 .real-names dd { margin: 0; color: #ffe483; font-weight: 800; }
 .real-names dd::before { content: '→ ' / ''; color: white; }
+
+.station { display: grid; gap: 10px; width: min(42rem, 100%); }
+.observatory-desk .stage { align-content: end; }
+.observatory-desk .stage:has(.station) { max-width: 1260px; margin-inline: auto; }
+.observatory-desk .replay { justify-self: start; }
+.lantern, .restored { display: flex; align-items: center; gap: 8px; }
+.lantern { width: fit-content; padding: 4px 12px; border: 1px solid var(--pq-gold-edge); background: var(--pq-navy); }
+.arrival-scene:has(.dialogue) .observatory-traveller { bottom: 18%; right: 12%; }
+@media (max-width: 600px), (max-height: 550px) {
+  .station { grid-template-columns: minmax(0, 1fr); }
+  .observatory-desk .stage { align-content: start; }
+}

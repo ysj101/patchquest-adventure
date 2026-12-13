@@ -80,7 +80,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
         await page.evaluate((value) => { localStorage.setItem('patchquest-lantern-journey', value); }, stop);
         await page.reload();
         await page.getByText('つづきから').click();
-        if (stop === 'observatory') await page.getByText('船を通す').click();
+        if (stop === 'observatory') {
+          await check();
+          await page.getByText('つづける ▼').click();
+          await page.getByText('見張り台へ').click();
+          await page.getByText('船を通す').click();
+        }
         await check();
       }
       await page.getByText('地図を見る').click();
