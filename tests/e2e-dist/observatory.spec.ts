@@ -11,7 +11,11 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await expect(scene.getByText('試運転')).toHaveCount(0);
   await expect(scene.getByText('条件')).toHaveCount(0);
   const send = page.getByRole('button', { name: '船を通す' });
+  const clue = page.locator('.night-clue');
+  await expect(clue).toContainText('局のはんこ');
+  await expect(clue).toContainText('送り主が作れる');
   await send.click();
+  await expect(page.getByText(/ほかの便の手紙を比べよう/)).toBeVisible();
   await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();
   await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
   const letter = page.locator('.letter');
@@ -26,11 +30,13 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   }
   await send.click();
   await expect(page.getByText(/正しい船まで止まって/)).toBeVisible();
+  await expect(page.getByText(/止めた番を外そう/)).toBeVisible();
   await expect(letter).toContainText('「見本を見る」番が止めた');
   await expect(page.getByRole('button', { name: '1便 停止' })).toBeVisible();
   await post.getByRole('button', { name: '見本を見る' }).click();
   await expect(post.getByRole('button', { name: '見本を見る' })).toHaveAttribute('aria-pressed', 'false');
   await send.click();
   await expect(page.getByText(/一夜目は、あやしい船を止めて/)).toBeVisible();
+  await expect(clue).toContainText('今夜の合図');
   await expect(page.getByText('二夜目：展望灯は消えている')).toBeVisible();
 });

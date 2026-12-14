@@ -20,3 +20,5 @@
   .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bench { padding: 10px; }
 }
+.night-clue { white-space: pre-line; padding: 8px 12px; background: var(--pq-navy); border-left: 3px solid var(--pq-gold); }
+.night-clue::first-line { color: var(--pq-gold); font-weight: 800; }

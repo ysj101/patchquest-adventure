@@ -48,8 +48,9 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await send.click();
   await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();
   const post = page.getByRole('group', { name: '見張り番' });
-  for (const [guard, symptom] of [['はんこを見る', /消えたはずの灯り/], ['日付を見る', /知らない合図/],
-    ['宛先を見る', /行ったり来たり/], ['番号を書く', undefined]] as const) {
+  for (const [guard, symptom, clue] of [['はんこを見る', /消えたはずの灯り/, '局のはんこ'], ['日付を見る', /知らない合図/, '今夜の合図'],
+    ['宛先を見る', /行ったり来たり/, 'ほかの街'], ['番号を書く', undefined, '一度だけ']] as const) {
+    await expect(page.locator('.night-clue')).toContainText(clue);
     await post.getByRole('button', { name: guard }).click();
     await send.click();
     if (symptom) {

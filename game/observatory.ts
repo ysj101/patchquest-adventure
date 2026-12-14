@@ -1,10 +1,17 @@
 import { objective, portrait, requestScene } from './dialogue';
 import { prop } from './tools';
 import { action, element, image } from './dom';
-import { generateIncident, type Incident } from './incident';
+import { generateIncident, type Incident, type Trouble } from './incident';
 import { guardPictures, letterCard } from './letter';
 import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Guard, guards, nights, type ReceiptRecord, simulate } from './receiver';
+
+const clues: Record<Trouble, string> = {
+  偽物: '局のはんこが本物のしるしだよ。\n手紙についてきた見本は、送り主が作れるんだ。',
+  前の夜: '今夜の合図だけが有効だよ。\n古い手紙が混じっているみたい。',
+  よそ宛: 'ここは霧の観測所だよ。\nほかの街への手紙も届いているみたい。',
+  二度目: '同じ合図で船を動かせるのは一度だけ。\n受け取った手紙の番号を覚えておけないかな？',
+};
 
 const outcomes: Record<BoatOutcome, string> = { 受け取った: '通過', 止めた: '停止', 事故: '事故' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
@@ -28,17 +35,19 @@ function guardButton(guard: Guard, placed: Set<Guard>): HTMLButtonElement {
   return button;
 }
 
-function guardPost(placed: Set<Guard>): HTMLElement {
+function guardPost(placed: Set<Guard>, clue: HTMLElement): HTMLElement {
   const palette = element('div', 'palette', ...guards.map((guard) => guardButton(guard, placed)));
   palette.setAttribute('role', 'group');
   palette.setAttribute('aria-label', '見張り番');
-  return element('div', 'wood bench', element('h2', '', '見張り番'), palette);
+  return element('div', 'wood bench', element('h2', '', '見張り番'), clue, element('p', '', '番を押して置き、もう一度押すと外せるよ。'), palette);
 }
 
 function headline(records: ReceiptRecord[], failure: ReceiptRecord | undefined, night: string): HTMLElement {
   if (!failure) return element('p', 'reaction', portrait('rio', 'happy'), `${night}は、あやしい船を止めて正しい船が着いた！`);
   const problem = failure.order.symptom ?? '正しい船まで止まって、灯りがつかない！';
-  return element('p', 'reaction', portrait('rio', 'worried'), `${records.indexOf(failure) + 1}便 ${problem}`);
+  const retry = failure.blockedBy ? '手紙を見て、止めた番を外そう。' : '事故の手紙とほかの便の手紙を比べよう。';
+  return element('p', 'reaction', portrait('rio', 'worried'),
+    element('span', '', `${records.indexOf(failure) + 1}便 ${problem}`, element('br', ''), retry));
 }
 
 function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, shift: number, night: string): HTMLElement {
@@ -64,20 +73,26 @@ function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, sh
     element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
-function nightName(night: number): string {
+function nightPlan(night: number) {
   const plan = nights[night];
   if (!plan) throw new RangeError(`夜の番号が範囲外です：${night}`);
-  return plan.name;
+  return plan;
 }
 
 function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
   const placed = new Set<Guard>();
   const progress = { night: 0 };
   const lantern = element('p', 'lantern');
-  const paintLantern = () => lantern.replaceChildren(prop('lantern-off'), `${nightName(progress.night)}：展望灯は消えている`);
+  const clue = element('p', 'night-clue');
+  clue.setAttribute('aria-live', 'polite');
+  const paintLantern = () => {
+    const { name, trouble } = nightPlan(progress.night);
+    lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯は消えている`);
+    clue.textContent = `${name}の手がかり\n${clues[trouble]}`;
+  };
   const results = element('div', '');
   const send = action('船を通す', () => {
-    const night = nightName(progress.night);
+    const night = nightPlan(progress.night).name;
     const { records, failure } = simulate(incident, progress.night, placed);
     if (!failure && progress.night === nights.length - 1) {
       restore();
@@ -94,10 +109,10 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
-  const controls = element('div', 'station', element('div', 'evidence', lantern, results), element('div', 'workshop', guardPost(placed), send));
+  const controls = element('div', 'station', element('div', 'evidence', lantern, results), element('div', 'workshop', guardPost(placed, clue), send));
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '灯りが乱れて、船が止まってしまった！'],
-    ['neutral', '見張り番を置いて、船を通してみて。'],
+    ['neutral', '正しい船は通して、あやしい船だけ止めて。'],
   ], '見張り台へ', controls));
 }
 
