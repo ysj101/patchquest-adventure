@@ -1,24 +1,23 @@
-import type { Material, ReceiptRecord } from './receiver';
+import type { ReceiptRecord } from './receiver';
 
 export type BoatOutcome = '受け取った' | '止めた' | '事故';
+export type LetterItem = 'はんこ' | '見本' | '日付' | '宛先' | '番号';
 
-const answer = (valid: boolean) => valid ? 'はい' : 'いいえ';
-
-export function orderCard({ evidence }: ReceiptRecord): { material: Material; value: string }[] {
+export function orderCard({ order }: ReceiptRecord, shift: number): { item: LetterItem; value: string }[] {
   return [
-    { material: '局のはんこと合う', value: answer(evidence.局のはんこと合う) },
-    { material: '添えた見本と合う', value: answer(evidence.添えた見本と合う) },
-    { material: '出した夜', value: evidence.出した夜 === evidence.今夜 ? '今夜' : '前の夜' },
-    { material: '宛先', value: evidence.宛先 },
-    { material: 'ノートにある', value: answer(evidence.ノートにある) },
+    { item: 'はんこ', value: order.trusted ? '局のと合う' : '合わない' },
+    { item: '見本', value: order.sampled ? 'あり' : 'なし' },
+    { item: '日付', value: order.issued === shift ? '今夜' : '前の夜' },
+    { item: '宛先', value: order.destination },
+    { item: '番号', value: `${order.number}番` },
   ];
 }
 
 export function boatOutcome(record: ReceiptRecord, failure: ReceiptRecord | undefined): BoatOutcome {
   if (record === failure) return '事故';
-  return record.blocked ? '止めた' : '受け取った';
+  return record.blockedBy ? '止めた' : '受け取った';
 }
 
-export function verdict({ blocked }: ReceiptRecord): string {
-  return blocked ? `止めた条件：${blocked.join(' ')}` : '受け取って、ノートに番号を書いた';
+export function verdict({ blockedBy }: ReceiptRecord): string {
+  return blockedBy ? `「${blockedBy}」番が止めた` : '受け取った';
 }

@@ -83,8 +83,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
         if (stop === 'observatory') {
           await check();
           await page.getByText('つづける ▼').click();
-          await page.getByText('受信台へ').click();
-          await page.getByText('試運転する').click();
+          await page.getByText('見張り台へ').click();
+          await page.getByText('船を通す').click();
         }
         await check();
       }

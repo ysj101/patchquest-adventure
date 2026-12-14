@@ -13,4 +13,3 @@
 .card-line .prop { width: 32px; height: 32px; }
 .card-line dd { margin-left: auto; font-weight: 700; }
 .verdict { border-left: 3px solid var(--pq-muted); background: #ecd5af; padding: 6px 10px; }
-.ledger summary { min-height: var(--pq-hit); padding: 9px 0; font-weight: 700; }
