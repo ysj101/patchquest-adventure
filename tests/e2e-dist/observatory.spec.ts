@@ -7,6 +7,7 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await page.getByText('つづきから').click();
   await expect(page.getByText(/川の管理局から一便ごとに/)).toBeVisible();
   await page.getByText('つづける ▼').click();
+  await expect(page.getByText(/毎晩一つずつ確認が増える/)).toBeVisible();
   await expect(page.getByText(/待つはずの船まで動いた/)).toBeVisible();
   await page.getByText('見張り台へ').click();
   const scene = page.locator('.arrival-scene');
@@ -56,4 +57,20 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await expect(page.getByText(/一夜目の結果/)).toBeVisible();
   await expect(clue).toContainText('今夜の合図');
   await expect(page.getByText('二夜目：展望灯の合図が乱れている')).toBeVisible();
+  await expect(inbox).toBeFocused();
+  await expect(inbox).toHaveAttribute('tabindex', '0');
+  await expect(clue).toContainText('引き続き確認：局のはんこ');
+  const stamp = post.getByRole('button', { name: 'はんこを見る' });
+  await expect(stamp).toHaveAttribute('aria-pressed', 'true');
+  await stamp.click();
+  await send.click();
+  await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
+  await stamp.click();
+  await send.click();
+  await expect(clue).toContainText('引き続き確認：局のはんこ・日付');
+  await send.click();
+  await expect(clue).toContainText('引き続き確認：局のはんこ・日付・宛先');
+  await expect(rows).toHaveCount(6);
+  await send.click();
+  await expect(page.getByRole('heading', { name: '展望灯の合図が元に戻った！' })).toBeVisible();
 });
