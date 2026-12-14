@@ -1,6 +1,6 @@
 import { objective, portrait, requestScene } from './dialogue';
 import { prop } from './tools';
-import { action, element, image } from './dom';
+import { action, element, image, reserveText } from './dom';
 import { generateIncident, type Incident, type Trouble } from './incident';
 import { guardPictures, letterCard } from './letter';
 import { type BoatOutcome, boatOutcome } from './order-card';
@@ -83,14 +83,17 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const placed = new Set<Guard>();
   const progress = { night: 0 };
   const lantern = element('p', 'lantern');
-  const clue = element('p', 'night-clue');
+  const heading = element('strong', '');
+  const clue = element('p', 'night-clue', heading);
+  const description = reserveText(clue, Object.values(clues));
   clue.setAttribute('aria-live', 'polite');
   const paintLantern = () => {
     const { name, trouble } = nightPlan(progress.night);
     lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯は消えている`);
-    clue.textContent = `${name}の手がかり\n${clues[trouble]}`;
+    heading.textContent = `${name}の手がかり`;
+    description.textContent = clues[trouble];
   };
-  const results = element('div', '');
+  const results = element('div', 'results');
   const send = action('船を通す', () => {
     const night = nightPlan(progress.night).name;
     const { records, failure } = simulate(incident, progress.night, placed);
@@ -104,12 +107,13 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
     const message = results.querySelector('.reaction');
     if (message instanceof HTMLElement) {
       message.tabIndex = -1;
-      message.focus();
+      message.focus({ preventScroll: true });
+      message.scrollIntoView({ block: 'nearest' });
     }
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
-  const controls = element('div', 'station', element('div', 'evidence', lantern, results), element('div', 'workshop', guardPost(placed, clue), send));
+  const controls = element('div', 'station', lantern, element('div', 'workshop', guardPost(placed, clue), send), results);
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '灯りが乱れて、船が止まってしまった！'],
     ['neutral', '正しい船は通して、あやしい船だけ止めて。'],
