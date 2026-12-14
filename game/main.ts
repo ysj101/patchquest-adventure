@@ -89,7 +89,7 @@ function showStop(): void {
       display(observatory);
       break;
     case 'complete':
-      display(reward('展望灯がともった！', element('div', 'restored', prop('lantern-on'), thanks('rio', '灯りを目印に船が動き出したよ！')),
+      display(reward('展望灯の合図が元に戻った！', element('div', 'restored', prop('lantern-on'), thanks('rio', '灯りを目印に船が動き出したよ！')),
         journal(stop),
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;

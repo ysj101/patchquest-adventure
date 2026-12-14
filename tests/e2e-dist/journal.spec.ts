@@ -16,7 +16,7 @@ test('手帳を開かずに進め、開通の記録からは論理積だけを�
   await expect(book).not.toContainText('電子署名');
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
-  await expect(page.getByText('灯りが乱れて、船が止まってしまった！')).toBeVisible();
+  await expect(page.getByText(/展望灯の合図で進む/)).toBeVisible();
 });
 
 test('携帯で手帳と地図とタイトルが同じ行に並ぶ', async ({ page }) => {

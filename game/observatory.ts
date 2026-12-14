@@ -89,7 +89,7 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   clue.setAttribute('aria-live', 'polite');
   const paintLantern = () => {
     const { name, trouble } = nightPlan(progress.night);
-    lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯は消えている`);
+    lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯の合図が乱れている`);
     heading.textContent = `${name}の手がかり`;
     description.textContent = clues[trouble];
   };
@@ -115,8 +115,8 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   paintLantern();
   const controls = element('div', 'station', lantern, element('div', 'workshop', guardPost(placed, clue), send), results);
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
-    ['worried', '灯りが乱れて、船が止まってしまった！'],
-    ['neutral', '正しい船は通して、あやしい船だけ止めて。'],
+    ['worried', '霧の中の船は、展望灯の合図で進むんだ。\n川の管理局から一便ごとに、灯りを点けるよう手紙が届くよ。'],
+    ['neutral', 'にせの手紙で灯りが点いて、待つはずの船まで動いたんだ！\n全便の手紙を確かめる見張り番を選んでくれる？'],
   ], '見張り台へ', controls));
 }
 

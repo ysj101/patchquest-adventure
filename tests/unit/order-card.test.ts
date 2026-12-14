@@ -33,6 +33,6 @@ it('事故の便、止めた便、受け取った便を分け、止めた番か�
   expect(open.records.map((record) => boatOutcome(record, open.failure))).toEqual(['事故', '受け取った', '受け取った']);
   const strict = simulate(incident, 0, new Set(['はんこを見る', '見本を見る']));
   expect(strict.records.map((record) => boatOutcome(record, strict.failure))).toEqual(['止めた', '事故', '止めた']);
-  expect(strict.records.map(verdict)).toEqual(['「はんこを見る」番が止めた', '「見本を見る」番が止めた', '「見本を見る」番が止めた']);
-  expect(open.records.map(verdict)).toEqual(['受け取った', '受け取った', '受け取った']);
+  expect(strict.records.map(verdict)).toEqual(['「はんこを見る」番が止めた → 合図なし → 船は待つ', '「見本を見る」番が止めた → 合図なし → 船は待つ', '「見本を見る」番が止めた → 合図なし → 船は待つ']);
+  expect(open.records.map(verdict)).toEqual(Array(3).fill('受け取った → 灯りが点く → 船が進む'));
 });

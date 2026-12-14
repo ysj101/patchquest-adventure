@@ -17,7 +17,7 @@ test('記録があるタイトルでは、最初からやり直すを押して�
   await expect(resume).toHaveAccessibleDescription('これまでの旅の記録が消えます');
   expect(await savedStop(page)).toBe('complete');
   await resume.click();
-  await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '展望灯の合図が元に戻った！' })).toBeVisible();
 });
 
 test('記録を消すと選んだときだけ、最初の場面から旅をはじめる', async ({ page }) => {
