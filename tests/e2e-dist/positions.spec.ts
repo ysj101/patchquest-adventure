@@ -28,7 +28,7 @@ for (const width of [390, 768, 1280]) {
     await page.getByText('川の向こうへ渡る').click();
     await read();
     const desk = await positions();
-    for (const name of ['はんこを見る', '日付を見る', 'はんこを見る', '船を通す']) {
+    for (const name of ['はんこを見る', '日付を見る', '日付を見る', '船を通す', '日付を見る', '船を通す', '宛先を見る', '船を通す']) {
       await page.getByRole('button', { name }).click();
       expect(await positions()).toEqual(desk);
     }
