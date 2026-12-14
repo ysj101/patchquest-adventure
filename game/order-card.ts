@@ -19,5 +19,5 @@ export function boatOutcome(record: ReceiptRecord, failure: ReceiptRecord | unde
 }
 
 export function verdict({ blockedBy }: ReceiptRecord): string {
-  return blockedBy ? `「${blockedBy}」番が止めた` : '受け取った';
+  return blockedBy ? `「${blockedBy}」番が止めた → 合図なし → 船は待つ` : '受け取った → 灯りが点く → 船が進む';
 }

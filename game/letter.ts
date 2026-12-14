@@ -15,6 +15,6 @@ export function letterCard(record: ReceiptRecord, position: number, shift: numbe
   const lines = orderCard(record, shift).map(({ item, value }) =>
     element('div', 'card-line', element('dt', '', prop(itemPictures[item]), item), element('dd', '', value)));
   const heading = element('header', 'paper-head', prop('letter-open'), element('h3', '', `${position}便の手紙`));
-  return element('article', 'letter parchment', heading,
+  return element('article', 'letter parchment', heading, element('p', '', `指令：${position}便に灯りで合図を送れ`),
     element('dl', 'card-lines', ...lines), element('p', 'verdict', verdict(record)));
 }
