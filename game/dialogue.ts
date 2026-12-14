@@ -1,4 +1,4 @@
-import { action, element, image } from './dom';
+import { action, element, image, reserveText } from './dom';
 
 type Speaker = 'mina' | 'rio' | 'narrator';
 type Expression = 'neutral' | 'worried' | 'happy';
@@ -22,12 +22,14 @@ export function dialogueBox(speaker: Speaker, pages: readonly [Page, ...Page[]],
     index++;
     paint(page);
   }, 'gold');
+  const wordsSlot = reserveText(line, pages.map(([, words]) => words));
+  const label = reserveText(next, ['つづける ▼', last]);
   function paint([expression, words]: Page): void {
     if (speaker !== 'narrator') face.replaceChildren(portrait(speaker, expression));
-    line.textContent = words;
+    wordsSlot.textContent = words;
     count.textContent = pages.map((_, position) => index === position ? '●' : '○').join(' ');
     count.setAttribute('aria-label', `${pages.length}ページ中${index + 1}ページ`);
-    next.textContent = index + 1 === pages.length ? last : 'つづける ▼';
+    label.textContent = index + 1 === pages.length ? last : 'つづける ▼';
   }
   paint(pages[0]);
   return element('div', 'dialogue', name, face, element('div', 'words', line, element('div', 'advance', count, next)));

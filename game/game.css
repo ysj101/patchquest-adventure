@@ -131,3 +131,8 @@ button:hover { filter: brightness(1.07); }
   .station { grid-template-columns: minmax(0, 1fr); }
   .observatory-desk .stage { align-content: start; }
 }
+
+.text-slot { display: grid; grid-template-columns: minmax(0, 1fr); white-space: pre-line; }
+.text-slot > span { grid-area: 1 / 1; }
+.text-slot > [data-measure] { visibility: hidden; }
+.text-slot > [data-measure]::before { content: attr(data-measure); }

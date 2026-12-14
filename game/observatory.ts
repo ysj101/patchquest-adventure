@@ -75,7 +75,7 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const progress = { night: 0 };
   const lantern = element('p', 'lantern');
   const paintLantern = () => lantern.replaceChildren(prop('lantern-off'), `${nightName(progress.night)}：展望灯は消えている`);
-  const results = element('div', '');
+  const results = element('div', 'results');
   const send = action('船を通す', () => {
     const night = nightName(progress.night);
     const { records, failure } = simulate(incident, progress.night, placed);
@@ -89,12 +89,13 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
     const message = results.querySelector('.reaction');
     if (message instanceof HTMLElement) {
       message.tabIndex = -1;
-      message.focus();
+      message.focus({ preventScroll: true });
+      message.scrollIntoView({ block: 'nearest' });
     }
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
-  const controls = element('div', 'station', element('div', 'evidence', lantern, results), element('div', 'workshop', guardPost(placed), send));
+  const controls = element('div', 'station', lantern, element('div', 'workshop', guardPost(placed), send), results);
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '灯りが乱れて、船が止まってしまった！'],
     ['neutral', '見張り番を置いて、船を通してみて。'],

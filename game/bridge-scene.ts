@@ -1,7 +1,7 @@
 import { prop, trialButton } from './tools';
 import { objective, requestScene } from './dialogue';
 import { bridgeState, type Signals } from './bridge';
-import { action, element, image } from './dom';
+import { action, element, image, reserveText } from './dom';
 
 const guidance = {
   off: ['橋は上がったまま', '動かす力と、安全の合図が必要だよ。'],
@@ -27,13 +27,16 @@ function switchPanel(scene: HTMLElement, open: () => void): HTMLElement {
   const signals = { power: false, keeper: false };
   const result = element('p', 'reaction');
   result.setAttribute('role', 'status');
+  const message = element('span', '');
+  const text = reserveText(message, Object.values(guidance).map((lines) => lines.join('\n')));
   const trial = trialButton(open);
   const update = () => {
     const state = bridgeState(signals);
     scene.classList.toggle('bridge-down', state === 'down');
     trial.disabled = state !== 'down';
     const [status, next] = guidance[state];
-    result.replaceChildren(prop(state === 'down' ? 'lantern-on' : 'lantern-off'), element('span', '', status, element('br', ''), next));
+    text.textContent = [status, next].join('\n');
+    result.replaceChildren(prop(state === 'down' ? 'lantern-on' : 'lantern-off'), message);
   };
   update();
   return element('div', 'wood', element('h2', '', '灯橋の操作盤'),
