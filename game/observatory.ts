@@ -1,4 +1,4 @@
-import { objective, requestScene } from './dialogue';
+import { objective, portrait, requestScene } from './dialogue';
 import { prop } from './tools';
 import { action, element, image } from './dom';
 import { generateIncident, type Incident } from './incident';
@@ -6,12 +6,8 @@ import { guardPictures, letterCard } from './letter';
 import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Guard, guards, nights, type ReceiptRecord, simulate } from './receiver';
 
-const outcomeIcons: Record<BoatOutcome, string> = { 受け取った: 'icons/check.svg', 止めた: 'icons/close.svg', 事故: 'icons/alert.svg' };
+const outcomes: Record<BoatOutcome, string> = { 受け取った: '通過', 止めた: '停止', 事故: '事故' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
-
-function tag(guard: Guard): HTMLElement {
-  return element('span', 'material', prop(guardPictures[guard]), guard);
-}
 
 function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTMLButtonElement {
   button.append(...content);
@@ -19,7 +15,7 @@ function labelled(button: HTMLButtonElement, ...content: (Node | string)[]): HTM
 }
 
 function guardButton(guard: Guard, placed: Set<Guard>): HTMLButtonElement {
-  const button = labelled(action('', toggle, 'chip guard'), tag(guard));
+  const button = labelled(action('', toggle, 'chip guard'), element('span', 'material', prop(guardPictures[guard]), guard));
   function toggle(): void {
     if (placed.has(guard)) placed.delete(guard);
     else placed.add(guard);
@@ -36,22 +32,23 @@ function guardPost(placed: Set<Guard>): HTMLElement {
   const palette = element('div', 'palette', ...guards.map((guard) => guardButton(guard, placed)));
   palette.setAttribute('role', 'group');
   palette.setAttribute('aria-label', '見張り番');
-  return element('div', 'console', element('h2', 'console-title', '見張り番'), palette);
+  return element('div', 'wood bench', element('h2', '', '見張り番'), palette);
 }
 
 function headline(records: ReceiptRecord[], failure: ReceiptRecord | undefined, night: string): HTMLElement {
-  if (!failure) return element('p', 'reaction', image('icons/check.svg'), `${night}は、あやしい船を止めて正しい船が着いた！`);
+  if (!failure) return element('p', 'reaction', portrait('rio', 'happy'), `${night}は、あやしい船を止めて正しい船が着いた！`);
   const problem = failure.order.symptom ?? '正しい船まで止まって、灯りがつかない！';
-  return element('p', 'reaction', image('icons/alert.svg'), `${records.indexOf(failure) + 1}便 ${problem}`);
+  return element('p', 'reaction', portrait('rio', 'worried'), `${records.indexOf(failure) + 1}便 ${problem}`);
 }
 
 function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, shift: number, night: string): HTMLElement {
   const card = element('div', '');
+  card.setAttribute('aria-live', 'polite');
   const boats = records.map((record, index) => {
     const outcome = boatOutcome(record, failure);
     const boat = labelled(action('', () => { open(index); }, `boat ${outcomeClass[outcome]}`),
-      image(outcomeIcons[outcome]), `${index + 1}便`);
-    boat.setAttribute('aria-label', `${index + 1}便 ${outcome}`);
+      prop('cargo-boat'), `${index + 1}便`, element('span', '', outcomes[outcome]));
+    boat.setAttribute('aria-label', `${index + 1}便 ${outcomes[outcome]}`);
     boat.style.setProperty('--order', String(index));
     return boat;
   });
@@ -63,6 +60,7 @@ function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, sh
   }
   open(failure ? records.indexOf(failure) : 0);
   return element('section', 'receiver-log', headline(records, failure, night),
+    element('p', 'mail', prop('letter-sealed'), '船を選んで手紙を読む'),
     element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
@@ -78,7 +76,6 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const lantern = element('p', 'lantern');
   const paintLantern = () => lantern.replaceChildren(prop('lantern-off'), `${nightName(progress.night)}：展望灯は消えている`);
   const results = element('div', '');
-  results.setAttribute('role', 'status');
   const send = action('船を通す', () => {
     const night = nightName(progress.night);
     const { records, failure } = simulate(incident, progress.night, placed);
@@ -89,21 +86,19 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
     if (!failure) progress.night += 1;
     paintLantern();
     results.replaceChildren(report(records, failure, incident.shift, night));
-    results.scrollIntoView({ block: 'nearest' });
+    const message = results.querySelector('.reaction');
+    if (message instanceof HTMLElement) {
+      message.tabIndex = -1;
+      message.focus();
+    }
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
-  const controls = element('div', 'station', lantern, guardPost(placed), send, results);
+  const controls = element('div', 'station', element('div', 'evidence', lantern, results), element('div', 'workshop', guardPost(placed), send));
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '灯りが乱れて、船が止まってしまった！'],
     ['neutral', '見張り番を置いて、船を通してみて。'],
   ], '見張り台へ', controls));
-}
-
-export function realNames(): HTMLElement {
-  const pairs = [['はんこ', '電子署名'], ['日付', '有効期限'], ['宛先', '宛先の確認'], ['番号', '再送の防止']];
-  return element('dl', 'real-names', ...pairs.map(([story = '', real = '']) =>
-    element('div', '', element('dt', '', story), element('dd', '', real))));
 }
 
 export function mistObservatory(restore: () => void): HTMLElement {

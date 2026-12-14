@@ -7,15 +7,17 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await page.getByText('つづきから').click();
   await page.getByText('つづける ▼').click();
   await page.getByText('見張り台へ').click();
-  await expect(page.getByText('試運転')).toHaveCount(0);
-  await expect(page.getByText('条件')).toHaveCount(0);
+  const scene = page.locator('.arrival-scene');
+  await expect(scene.getByText('試運転')).toHaveCount(0);
+  await expect(scene.getByText('条件')).toHaveCount(0);
   const send = page.getByRole('button', { name: '船を通す' });
   await send.click();
   await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();
+  await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
   const letter = page.locator('.letter');
   await expect(letter.locator('.card-line').filter({ hasText: 'はんこ' })).toContainText('合わない');
   await expect(letter.locator('.card-line').filter({ hasText: '見本' })).toContainText('あり');
-  await page.getByRole('button', { name: '2便 受け取った' }).click();
+  await page.getByRole('button', { name: '2便 通過' }).click();
   await expect(letter.locator('.card-line').filter({ hasText: '見本' })).toContainText('なし');
   const post = page.getByRole('group', { name: '見張り番' });
   for (const name of ['はんこを見る', '見本を見る', '日付を見る', '宛先を見る', '番号を書く']) {
@@ -25,6 +27,7 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await send.click();
   await expect(page.getByText(/正しい船まで止まって/)).toBeVisible();
   await expect(letter).toContainText('「見本を見る」番が止めた');
+  await expect(page.getByRole('button', { name: '1便 停止' })).toBeVisible();
   await post.getByRole('button', { name: '見本を見る' }).click();
   await expect(post.getByRole('button', { name: '見本を見る' })).toHaveAttribute('aria-pressed', 'false');
   await send.click();

@@ -57,7 +57,9 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
       await expect(page.getByText(symptom)).toBeVisible();
     }
   }
+  await page.getByRole('button', { name: '冒険手帳' }).click();
   await expect(page.getByText('電子署名')).toBeVisible();
+  await page.getByRole('button', { name: '閉じる' }).click();
   await expect(page.getByRole('heading', { name: '展望灯がともった！' })).toBeVisible();
   await page.getByRole('button', { name: '地図を見る' }).click();
   await expect(page.getByText('復旧済み・現在地')).toBeVisible();

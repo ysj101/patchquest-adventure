@@ -1,9 +1,10 @@
+import { journal } from './journal';
 import { prop } from './tools';
 import { thanks } from './dialogue';
 import { lanternBridge } from './bridge-scene';
 import { action, element, focusHeading, image } from './dom';
 import { readStop, saveStop, type Stop } from './journey';
-import { mistObservatory, realNames } from './observatory';
+import { mistObservatory } from './observatory';
 import { nextOverlay, type Overlay, readOverlay } from './overlay-history';
 import { introduction, reward, roadMap, title } from './scenes';
 
@@ -25,6 +26,7 @@ let atTitle = true;
 function display(scene: HTMLElement): void {
   main.replaceChildren(scene);
   header.replaceChildren(element('span', 'brand', image('objects/flag.svg'), 'PatchQuest'));
+  if (!atTitle && stop === 'observatory') header.append(journal(stop));
   if (!atTitle) header.append(action('地図', () => { openOverlay('map'); }, 'nav-button'), action('タイトル', () => { openOverlay('title'); }, 'nav-button'));
   const heading = scene.querySelector('h1');
   if (heading) focusHeading(heading);
@@ -79,7 +81,7 @@ function showStop(): void {
   switch (stop) {
     case 'open':
       display(reward('灯橋が開通した！', thanks('mina', 'ありがとう！ 荷車も渡れるね。'),
-        '二つの条件がそろったときにだけ動く仕組みを論理積という',
+        journal(stop),
         action('川の向こうへ渡る', () => move('observatory'), 'gold')));
       break;
     case 'observatory':
@@ -88,7 +90,7 @@ function showStop(): void {
       break;
     case 'complete':
       display(reward('展望灯がともった！', element('div', 'restored', prop('lantern-on'), thanks('rio', '灯りを目印に船が動き出したよ！')),
-        realNames(),
+        journal(stop),
         action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
       break;
     default:
