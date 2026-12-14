@@ -15,7 +15,7 @@
 .face { align-self: end; }
 .face:empty { display: none; }
 .face:empty + .words { grid-column: 1 / -1; }
-.portrait { display: block; width: 100%; image-rendering: pixelated; }
+.portrait { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
 .line { min-height: 3.5em; white-space: pre-line; font: 400 var(--pq-size-dialogue)/var(--pq-line-dialogue) var(--pq-font-scene); }
 .advance, .objective { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .advance { justify-content: space-between; }
