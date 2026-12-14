@@ -13,3 +13,16 @@
 .card-line .prop { width: 32px; height: 32px; }
 .card-line dd { margin-left: auto; font-weight: 700; }
 .verdict { border-left: 3px solid var(--pq-muted); background: #ecd5af; padding: 6px 10px; }
+
+.dispatch { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.inbox.parchment { padding: 6px; overflow: auto; }
+.inbox:focus-visible { outline: 3px solid var(--pq-focus); }
+.inbox table { width: 100%; border-spacing: 0; font-size: .875rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.inbox caption { font-size: 1rem; font-weight: 800; text-align: left; padding: 4px; }
+.inbox thead { position: sticky; top: 0; background: var(--pq-wood); color: var(--pq-ivory); }
+.inbox :is(th, td) { border-bottom: 1px solid var(--pq-parchment-edge); padding: 6px 2px; }
+.inbox tbody tr:nth-child(even) { background: #e6d1a9; }
+@media (max-width: 1023px), (max-height: 550px) {
+  .inbox.parchment { height: 16rem; }
+  .inbox table { height: 100%; }
+}

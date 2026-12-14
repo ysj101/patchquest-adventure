@@ -2,15 +2,15 @@ import { objective, portrait, requestScene } from './dialogue';
 import { prop } from './tools';
 import { action, element, image, reserveText } from './dom';
 import { generateIncident, type Incident, type Trouble } from './incident';
-import { guardPictures, letterCard } from './letter';
+import { guardPictures, letterCard, tonightLetters } from './letter';
 import { type BoatOutcome, boatOutcome } from './order-card';
 import { type Guard, guards, nights, type ReceiptRecord, simulate } from './receiver';
 
 const clues: Record<Trouble, string> = {
-  偽物: '局のはんこが本物のしるしだよ。\n手紙についてきた見本は、送り主が作れるんだ。',
+  偽物: '局のはんこと合う手紙で船を通そう。\n手紙についてきた見本は、送り主が作れるんだ。',
   前の夜: '今夜の合図だけが有効だよ。\n古い手紙が混じっているみたい。',
-  よそ宛: 'ここは霧の観測所だよ。\nほかの街への手紙も届いているみたい。',
-  二度目: '同じ合図で船を動かせるのは一度だけ。\n受け取った手紙の番号を覚えておけないかな？',
+  よそ宛: '霧の観測所宛ての手紙だけ通そう。\nほかの街への手紙も届いているみたい。',
+  二度目: '同じ合図で船を動かせるのは一度だけ。\n受け取った番号だけ覚えて、次に同じ番号が来たら止めよう。',
 };
 
 const outcomes: Record<BoatOutcome, string> = { 受け取った: '通過', 止めた: '停止', 事故: '事故' };
@@ -69,7 +69,7 @@ function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, sh
   }
   open(failure ? records.indexOf(failure) : 0);
   return element('section', 'receiver-log', headline(records, failure, night),
-    element('p', 'mail', prop('letter-sealed'), '船を選んで手紙を読む'),
+    element('p', 'mail', prop('letter-sealed'), `${night}の結果：船を選んで手紙を読む`),
     element('ol', 'river', ...boats.map((boat) => element('li', '', boat))), card);
 }
 
@@ -83,6 +83,10 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const placed = new Set<Guard>();
   const progress = { night: 0 };
   const lantern = element('p', 'lantern');
+  const inbox = element('div', 'inbox parchment');
+  inbox.tabIndex = 0;
+  inbox.setAttribute('role', 'region');
+  inbox.setAttribute('aria-label', '今夜の手紙');
   const heading = element('strong', '');
   const clue = element('p', 'night-clue', heading);
   const description = reserveText(clue, Object.values(clues));
@@ -90,6 +94,8 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   const paintLantern = () => {
     const { name, trouble } = nightPlan(progress.night);
     lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯の合図が乱れている`);
+    inbox.replaceChildren(tonightLetters(incident, progress.night, name));
+    inbox.scrollTop = 0;
     heading.textContent = `${name}の手がかり`;
     description.textContent = clues[trouble];
   };
@@ -101,8 +107,10 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
       restore();
       return;
     }
-    if (!failure) progress.night += 1;
-    paintLantern();
+    if (!failure) {
+      progress.night += 1;
+      paintLantern();
+    }
     results.replaceChildren(report(records, failure, incident.shift, night));
     const message = results.querySelector('.reaction');
     if (message instanceof HTMLElement) {
@@ -113,7 +121,7 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
-  const controls = element('div', 'station', lantern, element('div', 'workshop', guardPost(placed, clue), send), results);
+  const controls = element('div', 'station', element('div', 'dispatch', lantern, inbox), element('div', 'workshop', guardPost(placed, clue), send), results);
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '霧の中の船は、展望灯の合図で進むんだ。\n川の管理局から一便ごとに、灯りを点けるよう手紙が届くよ。'],
     ['neutral', 'にせの手紙で灯りが点いて、待つはずの船まで動いたんだ！\n全便の手紙を確かめる見張り番を選んでくれる？'],
