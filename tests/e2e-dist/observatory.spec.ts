@@ -22,6 +22,8 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   expect(first.slice(0, 4)).toEqual(['合わない', 'あり', '今夜', '霧の観測所']);
   const second = await rows.nth(1).locator('td').allTextContents();
   expect(second).toEqual(['局のと合う', 'なし', '今夜', '霧の観測所', first[4]]);
+  const instructions = scene.getByText('番を押して置き、もう一度押すと外せるよ。');
+  await expect(instructions).toHaveCount(0);
   const send = page.getByRole('button', { name: '船を通す' });
   const clue = page.locator('.night-clue');
   await expect(clue).toContainText('局のはんこ');
@@ -53,6 +55,7 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await send.click();
   await expect(page.getByText(/一夜目は、あやしい船を止めて/)).toBeVisible();
   await expect(rows).toHaveCount(4);
+  await expect(instructions).toHaveCount(0);
   await expect(rows.nth(1)).toContainText('前の夜');
   await expect(page.getByText(/一夜目の結果/)).toBeVisible();
   await expect(clue).toContainText('今夜の合図');
@@ -62,7 +65,10 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await expect(clue).toContainText('引き続き確認：局のはんこ');
   const stamp = post.getByRole('button', { name: 'はんこを見る' });
   await expect(stamp).toHaveAttribute('aria-pressed', 'true');
+  const marker = () => stamp.evaluate((button) => getComputedStyle(button, '::after').visibility);
+  expect(await marker()).toBe('visible');
   await stamp.click();
+  expect(await marker()).toBe('hidden');
   await send.click();
   await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
   await stamp.click();
