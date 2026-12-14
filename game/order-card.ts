@@ -3,7 +3,7 @@ import type { ReceiptRecord } from './receiver';
 export type BoatOutcome = '受け取った' | '止めた' | '事故';
 export type LetterItem = 'はんこ' | '見本' | '日付' | '宛先' | '番号';
 
-export function orderCard({ order }: ReceiptRecord, shift: number): { item: LetterItem; value: string }[] {
+export function orderCard({ order }: Pick<ReceiptRecord, 'order'>, shift: number): { item: LetterItem; value: string }[] {
   return [
     { item: 'はんこ', value: order.trusted ? '局のと合う' : '合わない' },
     { item: '見本', value: order.sampled ? 'あり' : 'なし' },

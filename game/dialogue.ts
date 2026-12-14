@@ -41,7 +41,7 @@ export function requestScene(speaker: 'mina' | 'rio', lines: readonly [Page, ...
   function show(reread: boolean): void {
     const conversation = dialogueBox(speaker, lines, reread ? '道具に戻る' : label, () => {
       stage.replaceChildren(tools, replay);
-      const target = reread ? replay : tools.querySelector('button');
+      const target = reread ? replay : tools.querySelector<HTMLElement>('button, [tabindex="0"]');
       target?.focus();
     });
     stage.replaceChildren(conversation);

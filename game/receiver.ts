@@ -17,7 +17,7 @@ const stops: Record<Guard, (order: Order, shift: number, received: ReadonlySet<n
   番号を書く: (order, _, received) => received.has(order.number),
 };
 
-function nightOrders({ orders }: Incident, night: number): Order[] {
+export function nightOrders({ orders }: Incident, night: number): Order[] {
   if (!Number.isInteger(night) || night < 0 || night >= nights.length) throw new RangeError(`夜の番号が範囲外です：${night}`);
   const troubles: readonly Trouble[] = nights.slice(0, night + 1).map(({ trouble }) => trouble);
   return orders.filter(({ trouble }) => !trouble || troubles.includes(trouble));

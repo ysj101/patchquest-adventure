@@ -12,6 +12,15 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   const scene = page.locator('.arrival-scene');
   await expect(scene.getByText('試運転')).toHaveCount(0);
   await expect(scene.getByText('条件')).toHaveCount(0);
+  const inbox = page.getByRole('region', { name: '今夜の手紙' });
+  await expect(inbox).toBeFocused();
+  const rows = inbox.locator('tbody tr');
+  await expect(rows).toHaveCount(3);
+  await expect(inbox).not.toContainText(/通過|停止|事故/);
+  const first = await rows.first().locator('td').allTextContents();
+  expect(first.slice(0, 4)).toEqual(['合わない', 'あり', '今夜', '霧の観測所']);
+  const second = await rows.nth(1).locator('td').allTextContents();
+  expect(second).toEqual(['局のと合う', 'なし', '今夜', '霧の観測所', first[4]]);
   const send = page.getByRole('button', { name: '船を通す' });
   const clue = page.locator('.night-clue');
   await expect(clue).toContainText('局のはんこ');
@@ -21,6 +30,7 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await expect(page.getByText(/だれも頼んでいないのに/)).toBeVisible();
   await expect(page.getByRole('button', { name: '1便 事故' })).toHaveAttribute('aria-pressed', 'true');
   const letter = page.locator('.letter');
+  await expect(letter.locator('dd')).toHaveText(first);
   await expect(letter).toContainText('1便に灯りで合図を送れ');
   await expect(letter).toContainText('受け取った → 灯りが点く → 船が進む');
   await expect(letter.locator('.card-line').filter({ hasText: 'はんこ' })).toContainText('合わない');
@@ -41,6 +51,9 @@ test('観測所の記録から再開し、事故の手紙を読み、全部の�
   await expect(post.getByRole('button', { name: '見本を見る' })).toHaveAttribute('aria-pressed', 'false');
   await send.click();
   await expect(page.getByText(/一夜目は、あやしい船を止めて/)).toBeVisible();
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(1)).toContainText('前の夜');
+  await expect(page.getByText(/一夜目の結果/)).toBeVisible();
   await expect(clue).toContainText('今夜の合図');
   await expect(page.getByText('二夜目：展望灯の合図が乱れている')).toBeVisible();
 });
