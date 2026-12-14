@@ -8,10 +8,20 @@ import { type Guard, guards, nights, type ReceiptRecord, simulate } from './rece
 
 const clues: Record<Trouble, string> = {
   偽物: '局のはんこと合う手紙で船を通そう。\n手紙についてきた見本は、送り主が作れるんだ。',
-  前の夜: '今夜の合図だけが有効だよ。\n古い手紙が混じっているみたい。',
+  前の夜: '今夜の合図だけが有効だよ。\n局のはんこが合っても、古い手紙には気をつけて。',
   よそ宛: '霧の観測所宛ての手紙だけ通そう。\nほかの街への手紙も届いているみたい。',
   二度目: '同じ合図で船を動かせるのは一度だけ。\n受け取った番号だけ覚えて、次に同じ番号が来たら止めよう。',
 };
+
+const checks: Record<Trouble, string> = {
+  偽物: '局のはんこ', 前の夜: '日付', よそ宛: '宛先', 二度目: '番号',
+};
+
+const plans = nights.map((night, index) => {
+  const previous = nights.slice(0, index).map(({ trouble }) => checks[trouble]);
+  const handover = index === 0 ? '最初は手紙の違いを探そう。' : `引き続き確認：${previous.join('・')}`;
+  return { ...night, handover };
+});
 
 const outcomes: Record<BoatOutcome, string> = { 受け取った: '通過', 止めた: '停止', 事故: '事故' };
 const outcomeClass: Record<BoatOutcome, string> = { 受け取った: 'passed', 止めた: 'stopped', 事故: 'accident' };
@@ -46,8 +56,10 @@ function headline(records: ReceiptRecord[], failure: ReceiptRecord | undefined, 
   if (!failure) return element('p', 'reaction', portrait('rio', 'happy'), `${night}は、あやしい船を止めて正しい船が着いた！`);
   const problem = failure.order.symptom ?? '正しい船まで止まって、灯りがつかない！';
   const retry = failure.blockedBy ? '手紙を見て、止めた番を外そう。' : '事故の手紙とほかの便の手紙を比べよう。';
-  return element('p', 'reaction', portrait('rio', 'worried'),
+  const message = element('p', 'reaction', portrait('rio', 'worried'),
     element('span', '', `${records.indexOf(failure) + 1}便 ${problem}`, element('br', ''), retry));
+  message.tabIndex = -1;
+  return message;
 }
 
 function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, shift: number, night: string): HTMLElement {
@@ -74,9 +86,15 @@ function report(records: ReceiptRecord[], failure: ReceiptRecord | undefined, sh
 }
 
 function nightPlan(night: number) {
-  const plan = nights[night];
+  const plan = plans[night];
   if (!plan) throw new RangeError(`夜の番号が範囲外です：${night}`);
   return plan;
+}
+
+function focusNext(target: HTMLElement | null): void {
+  if (!target) throw new Error('事故の案内が見つかりません');
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'nearest' });
 }
 
 function install(desk: HTMLElement, incident: Incident, restore: () => void): void {
@@ -88,15 +106,18 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
   inbox.setAttribute('role', 'region');
   inbox.setAttribute('aria-label', '今夜の手紙');
   const heading = element('strong', '');
-  const clue = element('p', 'night-clue', heading);
+  const clue = element('p', 'night-clue');
+  const ongoing = reserveText(clue, plans.map((plan) => plan.handover));
+  clue.append(heading);
   const description = reserveText(clue, Object.values(clues));
   clue.setAttribute('aria-live', 'polite');
   const paintLantern = () => {
-    const { name, trouble } = nightPlan(progress.night);
+    const { name, trouble, handover } = nightPlan(progress.night);
     lantern.replaceChildren(prop('lantern-off'), `${name}：展望灯の合図が乱れている`);
     inbox.replaceChildren(tonightLetters(incident, progress.night, name));
     inbox.scrollTop = 0;
-    heading.textContent = `${name}の手がかり`;
+    ongoing.textContent = handover;
+    heading.textContent = progress.night === 0 ? '一夜目の手がかり' : `${name}に増える確認`;
     description.textContent = clues[trouble];
   };
   const results = element('div', 'results');
@@ -112,19 +133,14 @@ function install(desk: HTMLElement, incident: Incident, restore: () => void): vo
       paintLantern();
     }
     results.replaceChildren(report(records, failure, incident.shift, night));
-    const message = results.querySelector('.reaction');
-    if (message instanceof HTMLElement) {
-      message.tabIndex = -1;
-      message.focus({ preventScroll: true });
-      message.scrollIntoView({ block: 'nearest' });
-    }
+    focusNext(failure ? results.querySelector<HTMLElement>('.reaction') : inbox);
   }, 'gold trial');
   send.prepend(prop('signal-bell'));
   paintLantern();
   const controls = element('div', 'station', element('div', 'dispatch', lantern, inbox), element('div', 'workshop', guardPost(placed, clue), send), results);
   desk.append(objective('船を安全に通そう'), requestScene('rio', [
     ['worried', '霧の中の船は、展望灯の合図で進むんだ。\n川の管理局から一便ごとに、灯りを点けるよう手紙が届くよ。'],
-    ['neutral', 'にせの手紙で灯りが点いて、待つはずの船まで動いたんだ！\n全便の手紙を確かめる見張り番を選んでくれる？'],
+    ['neutral', 'にせの手紙で灯りが点いて、待つはずの船まで動いたんだ！\n四夜のあいだ、毎晩一つずつ確認が増えるよ。\n前の晩の番も残して、全便の見張り番を選んでくれる？'],
   ], '見張り台へ', controls));
 }
 
