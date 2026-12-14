@@ -49,7 +49,7 @@ function guardPost(placed: Set<Guard>, clue: HTMLElement): HTMLElement {
   const palette = element('div', 'palette', ...guards.map((guard) => guardButton(guard, placed)));
   palette.setAttribute('role', 'group');
   palette.setAttribute('aria-label', '見張り番');
-  return element('div', 'wood bench', element('h2', '', '見張り番'), clue, element('p', '', '番を押して置き、もう一度押すと外せるよ。'), palette);
+  return element('div', 'wood bench', element('h2', '', '見張り番'), clue, palette);
 }
 
 function headline(records: ReceiptRecord[], failure: ReceiptRecord | undefined, night: string): HTMLElement {
