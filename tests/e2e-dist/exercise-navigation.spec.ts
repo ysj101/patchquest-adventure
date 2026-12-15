@@ -69,5 +69,7 @@ test('灯橋で二つの合図を確かめ、霧の観測所で指令を受け�
   await page.reload();
   await page.getByRole('button', { name: 'つづきから' }).click();
   await expect(page.getByRole('heading', { name: '展望灯の合図が元に戻った！' })).toBeVisible();
+  await page.getByRole('button', { name: '川港の街へ' }).click();
+  await expect(page.getByRole('heading', { name: '川港の街' })).toBeVisible();
   expect(errors).toEqual([]);
 });

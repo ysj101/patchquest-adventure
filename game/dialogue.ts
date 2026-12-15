@@ -1,9 +1,9 @@
 import { action, element, image, reserveText } from './dom';
 
-type Speaker = 'mina' | 'rio' | 'narrator';
+type Speaker = 'mina' | 'rio' | 'kai' | 'narrator';
 type Expression = 'neutral' | 'worried' | 'happy';
 type Page = readonly [Expression, string];
-const names = { mina: '橋守のミナ', rio: '灯守のリオ', narrator: '旅のはじまり' };
+const names = { mina: '橋守のミナ', rio: '灯守のリオ', kai: '港番のカイ', narrator: '旅のはじまり' };
 
 export function portrait(speaker: Exclude<Speaker, 'narrator'>, expression: Expression): HTMLImageElement {
   return image(`world/narrative/portraits/${speaker}-${expression}.png`, 'portrait');
@@ -55,6 +55,6 @@ export function objective(goal: string): HTMLElement {
   return element('p', 'objective', image('objects/flag.svg'), goal);
 }
 
-export function thanks(speaker: 'mina' | 'rio', words: string): HTMLElement {
+export function thanks(speaker: 'mina' | 'rio' | 'kai', words: string): HTMLElement {
   return element('div', 'victory', portrait(speaker, 'happy'), element('p', '', element('strong', '', names[speaker]), words));
 }

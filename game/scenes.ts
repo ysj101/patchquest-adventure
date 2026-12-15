@@ -29,13 +29,22 @@ function confirmRestart(controls: HTMLElement, start: () => void, resume: () => 
 }
 
 export function roadMap(stop: Stop | undefined, travel: () => void): HTMLElement {
-  const pastBridge = stop === 'open' || stop === 'observatory' || stop === 'complete';
+  const port = stop === 'port' || stop === 'port-open';
+  const pastBridge = stop !== 'bridge' && stop !== undefined;
   const atObservatory = stop === 'observatory' || stop === 'complete';
+  const back = atObservatory ? '霧の観測所へ戻る' : '灯橋の街へ戻る';
   return element('section', 'scene map-scene', element('h1', '', '川沿いの地図'),
     element('ol', 'trail',
-      mapStop('灯橋の街', bridgeStatus(stop, atObservatory), 'town-point'),
-      mapStop('霧の観測所', mapStatus(stop, pastBridge), 'mist-point')),
-    action(atObservatory ? '霧の観測所へ戻る' : '灯橋の街へ戻る', travel, 'gold map-return'));
+      mapStop('灯橋の街', bridgeStatus(stop, atObservatory || port), 'town-point'),
+      mapStop('霧の観測所', port ? '復旧済み' : mapStatus(stop, pastBridge), 'mist-point'),
+      mapStop('川港の街', portStatus(stop), 'port-point')),
+    action(port ? '川港の街へ戻る' : back, travel, 'gold map-return'));
+}
+
+function portStatus(stop: Stop | undefined): string {
+  if (stop === 'port-open') return '再開済み・現在地';
+  if (stop === 'port') return '現在地';
+  return stop === 'complete' ? '次の行き先' : '川の下流';
 }
 
 function bridgeStatus(stop: Stop | undefined, atObservatory: boolean): string {
@@ -54,7 +63,7 @@ function mapStop(name: string, status: string, location: string): HTMLLIElement 
   return element('li', `map-point ${location}`, image('objects/flag.svg'), element('strong', '', name), element('small', '', status));
 }
 
-export function reward(heading: string, message: HTMLElement, journal: HTMLElement, next: HTMLButtonElement, location = ''): HTMLElement {
+export function reward(heading: string, message: HTMLElement, journal: HTMLElement, next: HTMLElement, location = ''): HTMLElement {
   return element('section', `scene reward-scene ${location}`,
     image('characters/explorer-celebrate.png', 'traveller reward-traveller'),
     image('objects/chest-open.svg', 'open-chest'), element('h1', 'ribbon', heading),
