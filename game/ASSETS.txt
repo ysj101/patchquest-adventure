@@ -18,3 +18,7 @@ fd003ca21668b7f1ab5665accd1a785587b75e18b8edff65c663fa6facefd882  MPLUSRounded1c
 会話、道具、手紙の追加素材
   本作用に提供された patchquest-narrative-kit の assets/manifest.json に記載の個別画像。
   肖像は生成画像の切り出しと透過処理。独立した再配布ライセンスの記載なし。
+
+川港の街 ― 消えた薬箱
+  本作用に作成した絵。game/art/port/ と game/art/narrative/portraits/kai-*.png に収録。
+  背景、人物、建物、荷物と船は画像生成後に個別素材化。赤と青の鍵は本作用に描いた図形。
