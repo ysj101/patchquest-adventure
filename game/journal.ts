@@ -1,3 +1,4 @@
+import { chapterNotes } from './port/story';
 import { action, element } from './dom';
 import { prop } from './tools';
 import type { Stop } from './journey';
@@ -20,9 +21,10 @@ export function journal(stop: Stop): HTMLElement {
   book.setAttribute('aria-label', '冒険手帳');
   const close = action('閉じる', () => book.close(), 'gold');
   book.append(element('header', 'paper-head', prop('adventure-journal'), element('h2', '', '冒険手帳'), close), entry(bridge));
-  if (stop === 'complete') {
+  if (stop === 'complete' || stop === 'port' || stop === 'port-open') {
     book.append(...observatory.map(entry), element('p', '', 'この物語では証明書の検証や公開鍵の配布は扱っていない。'));
   }
+  if (stop === 'port-open') book.append(...chapterNotes.map(entry));
   const open = action('冒険手帳', () => book.showModal(), 'book-tab');
   open.prepend(prop('adventure-journal'));
   return element('div', 'journal-control', open, book);

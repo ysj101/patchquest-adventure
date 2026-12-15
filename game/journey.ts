@@ -1,4 +1,4 @@
-export type Stop = 'bridge' | 'open' | 'observatory' | 'complete';
+export type Stop = 'bridge' | 'open' | 'observatory' | 'complete' | 'port' | 'port-open';
 const storageKey = 'patchquest-lantern-journey';
 
 export function readStop(storage: Pick<Storage, 'getItem'>): Stop | undefined {
@@ -8,7 +8,9 @@ export function readStop(storage: Pick<Storage, 'getItem'>): Stop | undefined {
       case 'bridge':
       case 'open':
       case 'observatory':
-      case 'complete': return value;
+      case 'complete':
+      case 'port':
+      case 'port-open': return value;
       default: return undefined;
     }
   } catch {

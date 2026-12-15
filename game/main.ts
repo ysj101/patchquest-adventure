@@ -1,3 +1,4 @@
+import { portReward, riverPort } from './port/scene';
 import { journal } from './journal';
 import { prop } from './tools';
 import { thanks } from './dialogue';
@@ -20,13 +21,14 @@ const journeyStorage = {
 let stop = readStop(journeyStorage);
 let crossing: HTMLElement | undefined;
 let observatory: HTMLElement | undefined;
+let port: HTMLElement | undefined;
 let arriving = false;
 let atTitle = true;
 
 function display(scene: HTMLElement): void {
   main.replaceChildren(scene);
   header.replaceChildren(element('span', 'brand', image('objects/flag.svg'), 'PatchQuest'));
-  if (!atTitle && stop === 'observatory') header.append(journal(stop));
+  if (!atTitle && (stop === 'observatory' || stop === 'port')) header.append(journal(stop));
   if (!atTitle) header.append(action('地図', () => { openOverlay('map'); }, 'nav-button'), action('タイトル', () => { openOverlay('title'); }, 'nav-button'));
   const heading = scene.querySelector('h1');
   if (heading) focusHeading(heading);
@@ -35,6 +37,7 @@ function display(scene: HTMLElement): void {
 
 function move(next: Stop): void {
   observatory = undefined;
+  port = undefined;
   stop = next;
   if (!saveStop(journeyStorage, next)) status.textContent = 'このブラウザでは旅を保存できません。';
   returnToJourney();
@@ -91,7 +94,15 @@ function showStop(): void {
     case 'complete':
       display(reward('展望灯の合図が元に戻った！', element('div', 'restored', prop('lantern-on'), thanks('rio', '灯りを目印に船が動き出したよ！')),
         journal(stop),
-        action('地図を見る', () => { openOverlay('map'); }, 'gold'), 'observatory-lit'));
+        element('div', 'actions', action('川港の街へ', () => move('port'), 'gold'),
+          action('地図を見る', () => { openOverlay('map'); })), 'observatory-lit'));
+      break;
+    case 'port':
+      port ??= riverPort(() => move('port-open'));
+      display(port);
+      break;
+    case 'port-open':
+      display(portReward(journal(stop), () => { openOverlay('map'); }));
       break;
     default:
       crossing ??= lanternBridge(() => move('open'));
